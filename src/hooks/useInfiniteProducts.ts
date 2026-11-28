@@ -15,7 +15,9 @@ export const useInfiniteProducts = (search?: string) => {
     });
 
   return {
-    products: data?.pages.flatMap((page) => page.data) ?? [],
+    // Busca sem resultado já veio como data: null da API; sem o ?? [] a lista
+    // virava [null] e a tela de venda quebrava ao ler product.id
+    products: data?.pages.flatMap((page) => page.data ?? []) ?? [],
     loading: isLoading,
     error: isError
       ? "Erro ao carregar os produtos. Por favor, tente novamente."

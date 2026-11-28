@@ -15,7 +15,8 @@ export const useInfiniteClients = (search?: string) => {
     });
 
   return {
-    clients: data?.pages.flatMap((page) => page.data) ?? [],
+    // data: null (busca sem resultado) viraria [null] e quebraria a seleção
+    clients: data?.pages.flatMap((page) => page.data ?? []) ?? [],
     loading: isLoading,
     error: isError
       ? "Erro ao carregar os clientes. Por favor, tente novamente."
