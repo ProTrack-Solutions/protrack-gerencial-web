@@ -1,4 +1,5 @@
 import { format, startOfMonth, subDays } from "date-fns";
+import { isDateOnly, parseApiDate } from "@/utils/dateFormat";
 
 export type SalesPeriod = "all" | "today" | "7d" | "30d" | "month" | "90d" | "12m";
 
@@ -60,5 +61,15 @@ const dateTime = new Intl.DateTimeFormat("pt-BR", {
   minute: "2-digit",
 });
 
+const dateOnly = new Intl.DateTimeFormat("pt-BR", {
+  day: "2-digit",
+  month: "2-digit",
+  year: "2-digit",
+});
+
+/** Data pura (ex.: sale_at gravado com CURRENT_DATE) sai sem hora e sem o
+ * deslocamento de fuso que a jogava para o dia anterior */
 export const formatDateTime = (iso: string) =>
-  dateTime.format(new Date(iso)).replace(",", " ·");
+  isDateOnly(iso)
+    ? dateOnly.format(parseApiDate(iso))
+    : dateTime.format(new Date(iso)).replace(",", " ·");

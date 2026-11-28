@@ -21,6 +21,7 @@ import { Client } from "@/interfaces/client.interface";
 import { useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
 import { formatDocument } from "@/utils/documentFormat";
+import { formatDateRequest } from "@/utils/dateFormat";
 
 interface ClientSearchSelectProps {
   value?: string;
@@ -213,7 +214,7 @@ export function SaleInfoCard({
 
         <Input
           type="date"
-          value={new Date().toISOString().split("T")[0]}
+          value={formatDateRequest(new Date())}
           disabled
         />
       </CardContent>
