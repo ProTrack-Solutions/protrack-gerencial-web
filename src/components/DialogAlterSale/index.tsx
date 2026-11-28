@@ -42,6 +42,7 @@ import {
 import { PaymentMethod } from "@/enum/methodPayments";
 import { getPaymentMethodLabel } from "@/utils/paymentMethodFormat";
 import { formatCurrency } from "@/utils/currencyFormat";
+import { parseApiDate } from "@/utils/dateFormat";
 
 import {
   ListSalesWithInstallmentsResponse,
@@ -66,7 +67,7 @@ export function DialogAlterSale({
 }: DialogAlterVendaProps) {
   const dataFormatada = useMemo(() => {
     try {
-      return new Date(sale.sale.sale_at).toLocaleDateString("pt-BR");
+      return parseApiDate(sale.sale.sale_at).toLocaleDateString("pt-BR");
     } catch {
       return "—";
     }
