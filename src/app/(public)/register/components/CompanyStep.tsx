@@ -15,6 +15,7 @@ import {
   selectTriggerClass,
 } from "../constants";
 import { CompanyData } from "@/interfaces/auth.interface";
+import { maskCep, maskCnpj, maskPhone } from "@/utils/normalize";
 
 interface CompanyStepProps {
   company: CompanyData;
@@ -51,7 +52,7 @@ export default function CompanyStep({ company, setCompany }: CompanyStepProps) {
             placeholder="00.000.000/0000-00"
             inputMode="numeric"
             maxLength={18}
-            value={company.document}
+            value={maskCnpj(company.document)}
             onChange={(e) =>
               setCompany({ ...company, document: onlyDigits(e.target.value) })
             }
@@ -63,7 +64,7 @@ export default function CompanyStep({ company, setCompany }: CompanyStepProps) {
           <Input
             placeholder="(00) 00000-0000"
             inputMode="numeric"
-            value={company.phone}
+            value={maskPhone(company.phone)}
             onChange={(e) =>
               setCompany({ ...company, phone: onlyDigits(e.target.value) })
             }
@@ -149,7 +150,7 @@ export default function CompanyStep({ company, setCompany }: CompanyStepProps) {
               placeholder="00000-000"
               inputMode="numeric"
               maxLength={9}
-              value={company.address_zipcode}
+              value={maskCep(company.address_zipcode)}
               onChange={(e) =>
                 setCompany({
                   ...company,

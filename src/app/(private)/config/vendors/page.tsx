@@ -37,6 +37,7 @@ import {
 
 import { useState } from "react";
 import { toast } from "sonner";
+import { maskDocument, maskPhone } from "@/utils/normalize";
 
 export default function Vendors() {
   const { vendors, refetch } = useVendors();
@@ -151,7 +152,7 @@ export default function Vendors() {
                           )}
                         </TableCell>
                         <TableCell>
-                          <div className="text-sm">{f.tax_id || "—"}</div>
+                          <div className="text-sm">{maskDocument(f.tax_id) || "—"}</div>
                         </TableCell>
                         <TableCell>
                           <div className="space-y-0.5 text-sm">
@@ -162,7 +163,7 @@ export default function Vendors() {
                             )}
                             {f.phone && (
                               <div className="flex items-center gap-1.5 text-muted-foreground">
-                                <Phone className="h-3 w-3" /> {f.phone}
+                                <Phone className="h-3 w-3" /> {maskPhone(f.phone)}
                               </div>
                             )}
                             {!f.email && !f.phone && (

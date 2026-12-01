@@ -46,6 +46,7 @@ import {
   whatsappLink,
 } from "../components/format";
 import { profileToClient } from "../components/profileToClient";
+import { maskCep } from "@/utils/normalize";
 
 const CREDIT_TYPES: Record<string, string> = {
   return: "Vale gerado na devolução",
@@ -304,7 +305,7 @@ export default function CustomerProfilePage({ params }: { params: Promise<{ id: 
     p.address_complement,
     p.address_neighborhood,
     [p.address_city, p.address_state].filter(Boolean).join("/"),
-    p.address_zipcode && `CEP ${p.address_zipcode}`,
+    p.address_zipcode && `CEP ${maskCep(p.address_zipcode)}`,
   ].filter(Boolean);
 
   return (

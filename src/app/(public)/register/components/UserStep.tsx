@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { authToggleClass } from "@/components/AuthShell";
 import { inputClass, labelClass, onlyDigits } from "../constants";
 import { UserData } from "@/interfaces/auth.interface";
+import { maskCpf } from "@/utils/normalize";
 
 interface UserStepProps {
   user: UserData;
@@ -50,7 +51,7 @@ export default function UserStep({
             placeholder="000.000.000-00"
             inputMode="numeric"
             maxLength={14}
-            value={user.document}
+            value={maskCpf(user.document)}
             onChange={(e) =>
               setUser({ ...user, document: onlyDigits(e.target.value) })
             }
