@@ -16,12 +16,15 @@ import {
   Wallet,
   FileChartColumn,
   Truck,
+  Sparkles,
 } from "lucide-react";
 import { useSidebar } from "@/context/SidebarContext";
 import { Sidebar } from "@/components/Sidebar/Sidebar";
 import { SidebarItem } from "@/components/Sidebar/SidebarItem";
 import { AccessDenied } from "@/components/AccessDenied";
 import { DemoBanner } from "@/components/DemoBanner";
+import { BiaChatProvider } from "@/components/Bia/BiaChatProvider";
+import { BiaLauncher } from "@/components/Bia/BiaLauncher";
 import { Loading } from "@/components/Loading";
 import { useModuleAccess } from "@/hooks/useModuleAccess";
 import { findRouteAccessRule } from "@/const/moduleAccess.const";
@@ -56,7 +59,7 @@ interface SidebarSectionConfig {
 // Passamos a propriedade children para renderizar as páginas dinamicamente
 export function PrivateLayout({ children }: { children: React.ReactNode }) {
   const currentPath = usePathname(); // Corrigido: Já pega o pathname diretamente
-  const { loading, canAccess } = useModuleAccess();
+  const { user, loading, canAccess } = useModuleAccess();
 
   const rule = findRouteAccessRule(currentPath);
   const allowed = !rule || canAccess(rule.module, rule.role);
@@ -159,6 +162,12 @@ export function PrivateLayout({ children }: { children: React.ReactNode }) {
           router: "/reports",
           module: "reports",
         },
+        {
+          icon: <Sparkles size={20} />,
+          text: "Bia · Assistente IA",
+          router: "/assistant",
+          module: "reports",
+        },
       ],
     },
     {
@@ -214,15 +223,39 @@ export function PrivateLayout({ children }: { children: React.ReactNode }) {
             })}
         </Sidebar>
 
-        <main className="relative w-full min-w-0 overflow-auto">
+        {/* O wrapper não rola: o botão da Bia fica parado por cima do <main> */}
+        <div className="relative flex min-w-0 flex-1">
           {loading ? (
-            <Loading />
-          ) : allowed ? (
-            children // Corrigido: Substitui o <Outlet /> do antigo Router
+            <main className="relative w-full min-w-0 overflow-auto">
+              <Loading />
+            </main>
+          ) : !user ? (
+            // /me falhou: sem usuário não há Bia (e canAccess nega as páginas com módulo)
+            <main className="relative w-full min-w-0 overflow-auto">
+              {allowed ? (
+                children
+              ) : (
+                <AccessDenied message="Seu departamento não tem acesso a este módulo." />
+              )}
+            </main>
           ) : (
-            <AccessDenied message="Seu departamento não tem acesso a este módulo." />
+            // A conversa com a Bia vive aqui: a janelinha e a página /assistant
+            // compartilham o mesmo estado (key: conversa separada por usuário)
+            <BiaChatProvider key={user.id} userId={user.id}>
+              <main className="relative w-full min-w-0 overflow-auto">
+                {allowed ? (
+                  children // Corrigido: Substitui o <Outlet /> do antigo Router
+                ) : (
+                  <AccessDenied message="Seu departamento não tem acesso a este módulo." />
+                )}
+              </main>
+              {/* A Bia só lê relatórios: mesmo módulo exigido pela API */}
+              {canAccess("reports") && currentPath !== "/assistant" && (
+                <BiaLauncher />
+              )}
+            </BiaChatProvider>
           )}
-        </main>
+        </div>
       </div>
     </div>
   );

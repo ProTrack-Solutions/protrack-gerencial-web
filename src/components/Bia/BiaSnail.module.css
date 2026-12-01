@@ -1,0 +1,182 @@
+/* Animações da Bia (o caracol). Tudo em CSS para não pesar o bundle. */
+
+.snail {
+  overflow: visible;
+}
+
+/* Antenas balançando a partir da base, levemente defasadas */
+.stalkLeft,
+.stalkRight {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: sway 2.4s ease-in-out infinite;
+}
+.stalkRight {
+  animation-delay: -0.6s;
+}
+
+/* Corpo "respirando" parado; esticando e encolhendo ao andar */
+.body {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: breathe 3s ease-in-out infinite;
+}
+
+.walking .body {
+  animation: crawl 0.7s ease-in-out infinite;
+}
+.walking .stalkLeft,
+.walking .stalkRight {
+  animation-duration: 0.7s;
+}
+
+/* Interação: passar o mouse agita as antenas, clicar faz um pulinho */
+.interactive {
+  cursor: pointer;
+}
+.interactive:hover .stalkLeft,
+.interactive:hover .stalkRight {
+  animation-duration: 0.45s;
+}
+.interactive:active .snail,
+.hop {
+  animation: hop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.sparkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: twinkle 2.2s ease-in-out infinite;
+}
+.sparkle:nth-of-type(2) {
+  animation-delay: -0.8s;
+}
+.sparkle:nth-of-type(3) {
+  animation-delay: -1.5s;
+}
+
+/* ---------- loading: a Bia atravessando a pista ---------- */
+
+.track {
+  position: relative;
+  height: 44px;
+  overflow: hidden;
+}
+
+.walker {
+  position: absolute;
+  bottom: 2px;
+  left: 0;
+  width: 52px;
+  animation: travel 7s linear infinite;
+}
+
+.trail {
+  position: absolute;
+  bottom: 4px;
+  left: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, hsl(330 55% 52% / 0.55));
+  animation: trail 7s linear infinite;
+}
+
+.track:hover .walker,
+.track:hover .trail {
+  animation-duration: 3.5s; /* passar o mouse "anima" a Bia a andar mais rápido */
+}
+
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(-6deg);
+  }
+  50% {
+    transform: rotate(6deg);
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  50% {
+    transform: scale(1.02, 0.97);
+  }
+}
+
+@keyframes crawl {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  50% {
+    transform: scale(1.08, 0.92);
+  }
+}
+
+@keyframes hop {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-18%);
+  }
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    transform: scale(0.6);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes travel {
+  0% {
+    left: -52px;
+  }
+  100% {
+    left: 100%;
+  }
+}
+
+@keyframes trail {
+  0% {
+    width: 0;
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    width: 100%;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stalkLeft,
+  .stalkRight,
+  .body,
+  .sparkle,
+  .walking .body,
+  .hop,
+  .interactive:active .snail {
+    animation: none;
+  }
+  .walker {
+    animation: none;
+    left: calc(50% - 26px);
+  }
+  .trail {
+    animation: none;
+    width: 50%;
+  }
+}
