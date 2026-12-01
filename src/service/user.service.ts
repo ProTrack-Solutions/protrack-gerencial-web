@@ -6,6 +6,7 @@ import {
   User,
 } from "@/interfaces/user.interface";
 import { api } from "./api";
+import { toApiPayload } from "@/utils/normalize";
 
 export const Me = async (): Promise<User> => {
   const response = await api.get<User>("/me");
@@ -18,14 +19,14 @@ export const ListUsers = async (): Promise<User[]> => {
 };
 
 export const CreateUser = async (params: CreateUserParams): Promise<void> => {
-  await api.post("/user", params);
+  await api.post("/user", toApiPayload(params));
 };
 
 export const UpdateUser = async (
   userId: string,
   params: UpdateUserParams,
 ): Promise<void> => {
-  await api.put(`/user/${userId}`, params);
+  await api.put(`/user/${userId}`, toApiPayload(params));
 };
 
 export const UpdateUserStatus = async (
