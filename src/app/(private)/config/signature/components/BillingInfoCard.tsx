@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/card";
 import { CompanyResponse } from "@/interfaces/companies.interface";
 import { toast } from "sonner";
+import { maskDocument } from "@/utils/normalize";
 
 interface Props {
   company: CompanyResponse;
@@ -44,7 +45,7 @@ export function BillingInfoCard({ company }: Props) {
           <p className="text-muted-foreground text-xs">
             {company.document_type || "Documento"}
           </p>
-          <p className="font-medium">{company.document}</p>
+          <p className="font-medium">{maskDocument(company.document)}</p>
         </div>
         <div>
           <p className="text-muted-foreground text-xs">E-mail de cobrança</p>

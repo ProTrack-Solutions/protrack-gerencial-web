@@ -127,7 +127,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           const response = await axios.post(
             `${process.env.NEXT_PUBLIC_API_URL}/auth/login`,
             {
-              email: credentials?.email,
+              email: String(credentials?.email ?? "").trim().toLowerCase(),
               password: credentials?.password,
               aud: "protrack-gerencial-web",
             },

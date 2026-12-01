@@ -5,13 +5,14 @@ import {
   ResetPasswordParams,
 } from "@/interfaces/auth.interface";
 import { api } from "./api";
+import { toApiPayload } from "@/utils/normalize";
 
 export const Register = async (
   params: RegisterParams,
 ): Promise<RegisterResponse> => {
   const { data } = await api.post<RegisterResponse>(
     "/auth/register",
-    params,
+    toApiPayload(params),
   );
   return data;
 };
@@ -19,7 +20,7 @@ export const Register = async (
 export const ForgotPassword = async (
   params: ForgotPasswordParams,
 ): Promise<void> => {
-  await api.post("/auth/forgot-password", params);
+  await api.post("/auth/forgot-password", toApiPayload(params));
 };
 
 export const ResetPassword = async (

@@ -1,5 +1,6 @@
 import { isAxiosError } from "axios";
 import { api } from "./api";
+import { toApiPayload } from "@/utils/normalize";
 import {
   CreateSaleParams,
   CreateSaleResponse,
@@ -39,7 +40,7 @@ export const GetSales = async (
 export const CreateSale = async (
   params: CreateSaleParams,
 ): Promise<CreateSaleResponse> => {
-  const response = await api.post<CreateSaleResponse>("/sales", params);
+  const response = await api.post<CreateSaleResponse>("/sales", toApiPayload(params));
   return response.data;
 };
 
