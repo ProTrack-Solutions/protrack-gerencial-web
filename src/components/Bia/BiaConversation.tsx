@@ -1,8 +1,19 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AlertCircle, ArrowUp, Database, RotateCcw, Square } from "lucide-react";
-import { ChatEntry } from "@/interfaces/assistant.interface";
+import {
+  AlertCircle,
+  ArrowUp,
+  Database,
+  RotateCcw,
+  Square,
+  ThumbsDown,
+  ThumbsUp,
+} from "lucide-react";
+import {
+  AssistantToolUsage,
+  ChatEntry,
+} from "@/interfaces/assistant.interface";
 import { MAX_MESSAGE_LENGTH, useBiaChat } from "./BiaChatProvider";
 import { BiaAvatar, BiaWalking } from "./BiaSnail";
 import { Markdown } from "./Markdown";
@@ -28,7 +39,11 @@ export function BiaConversation({ compact = false }: { compact?: boolean }) {
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    // Durante o streaming rola sem animação para não "tremer" a cada pedaço
+    bottomRef.current?.scrollIntoView({
+      behavior: pending ? "auto" : "smooth",
+      block: "end",
+    });
   }, [entries, pending]);
 
   useEffect(() => {
@@ -73,12 +88,13 @@ export function BiaConversation({ compact = false }: { compact?: boolean }) {
                 onRetry={retry}
                 disabled={pending}
               />
+            ) : entry.streaming && !entry.content ? (
+              // Ainda sem texto: a Bia andando, com a consulta em andamento
+              <Thinking key={entry.id} tools={entry.tools ?? []} />
             ) : (
               <AssistantBubble key={entry.id} entry={entry} />
             ),
           )}
-
-          {pending && <Thinking />}
           <div ref={bottomRef} />
         </div>
       </div>
@@ -213,6 +229,12 @@ function AssistantBubble({ entry }: { entry: ChatEntry }) {
       <div className="min-w-0 flex-1 space-y-2">
         <div className="rounded-2xl rounded-tl-md border border-border/70 bg-card px-4 py-3 shadow-[var(--shadow-soft)]">
           <Markdown>{entry.content}</Markdown>
+          {entry.streaming && (
+            <span
+              aria-hidden
+              className="ml-0.5 inline-block h-4 w-1.5 animate-pulse rounded-sm bg-primary/70 align-middle"
+            />
+          )}
         </div>
         {tools.length > 0 && (
           <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
@@ -235,20 +257,115 @@ function AssistantBubble({ entry }: { entry: ChatEntry }) {
                 </span>
               );
             })}
-            {entry.durationMs !== undefined && (
+            {!entry.streaming && entry.durationMs !== undefined && (
               <span className="ml-1">
                 · {(entry.durationMs / 1000).toFixed(1)}s
               </span>
             )}
           </div>
         )}
+        {!entry.streaming && entry.interactionId && (
+          <FeedbackBar entry={entry} />
+        )}
       </div>
     </div>
   );
 }
 
-/** Loading: a Bia atravessando a pista enquanto pensa (mais rápida no hover) */
-function Thinking() {
+/**
+ * 👍/👎 da resposta. O 👎 grava na hora e abre um campo opcional para dizer o
+ * que estava errado (o comentário atualiza a mesma avaliação).
+ */
+function FeedbackBar({ entry }: { entry: ChatEntry }) {
+  const { rate } = useBiaChat();
+  const [asking, setAsking] = useState(false);
+  const [comment, setComment] = useState("");
+
+  const vote = (rating: "up" | "down") => {
+    rate(entry.id, rating);
+    setAsking(rating === "down");
+  };
+
+  const button = (active: boolean) =>
+    `grid h-7 w-7 cursor-pointer place-items-center rounded-lg transition-colors ${
+      active
+        ? "bg-primary/10 text-primary"
+        : "text-muted-foreground hover:bg-muted hover:text-foreground"
+    }`;
+
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center gap-1 text-xs text-muted-foreground">
+        <span className="mr-1">A resposta ajudou?</span>
+        <button
+          type="button"
+          aria-label="Resposta útil"
+          aria-pressed={entry.feedback === "up"}
+          onClick={() => vote("up")}
+          className={button(entry.feedback === "up")}
+        >
+          <ThumbsUp className="h-3.5 w-3.5" />
+        </button>
+        <button
+          type="button"
+          aria-label="Resposta com problema"
+          aria-pressed={entry.feedback === "down"}
+          onClick={() => vote("down")}
+          className={button(entry.feedback === "down")}
+        >
+          <ThumbsDown className="h-3.5 w-3.5" />
+        </button>
+        {entry.feedback && !asking && (
+          <span className="ml-1">Obrigado pelo retorno!</span>
+        )}
+      </div>
+
+      {asking && (
+        <form
+          className="flex flex-col gap-2 rounded-xl border border-border/70 bg-card p-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            rate(entry.id, "down", comment);
+            setAsking(false);
+          }}
+        >
+          <textarea
+            value={comment}
+            onChange={(e) => setComment(e.target.value)}
+            maxLength={1000}
+            rows={2}
+            autoFocus
+            placeholder="O que estava errado? (opcional)"
+            aria-label="O que estava errado na resposta"
+            className="resize-none bg-transparent px-1 text-sm outline-none placeholder:text-muted-foreground"
+          />
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setAsking(false)}
+              className="cursor-pointer rounded-full px-3 py-1 text-xs font-semibold text-muted-foreground hover:bg-muted"
+            >
+              Pular
+            </button>
+            <button
+              type="submit"
+              disabled={!comment.trim()}
+              className="cursor-pointer rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground hover:opacity-90 disabled:cursor-default disabled:opacity-40"
+            >
+              Enviar
+            </button>
+          </div>
+        </form>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Loading: a Bia atravessando a pista enquanto pensa (mais rápida no hover).
+ * Mostra a consulta em andamento, que chega pelo streaming.
+ */
+function Thinking({ tools }: { tools: AssistantToolUsage[] }) {
   // O componente é montado a cada pergunta, então o cronômetro começa do zero
   const [elapsed, setElapsed] = useState(0);
   useEffect(() => {
@@ -260,12 +377,14 @@ function Thinking() {
     return () => clearInterval(timer);
   }, []);
 
-  const status =
-    elapsed < 8
-      ? "A Bia está consultando os dados…"
+  const lastTool = tools[tools.length - 1];
+  const status = lastTool
+    ? `A Bia consultou: ${toolLabel(lastTool)}. Montando a resposta…`
+    : elapsed < 8
+      ? "A Bia está pensando…"
       : elapsed < 25
-        ? "A Bia está analisando os números…"
-        : "Quase lá! A primeira pergunta pode levar até 1 minuto.";
+        ? "A Bia está analisando a pergunta…"
+        : "Quase lá! Isso pode levar até 1 minuto.";
 
   return (
     <div className="flex gap-3" aria-live="polite">

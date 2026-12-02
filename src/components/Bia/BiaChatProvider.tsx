@@ -9,13 +9,17 @@ import {
   useRef,
   useState,
 } from "react";
-import { isCancel } from "axios";
+import { toast } from "sonner";
 import {
   AssistantChatMessage,
+  AssistantRating,
   ChatEntry,
 } from "@/interfaces/assistant.interface";
-import { PostAssistantChat } from "@/service/assistant.service";
-import { getApiErrorMessage } from "@/utils/apiError";
+import {
+  AssistantStreamError,
+  SendAssistantFeedback,
+  StreamAssistantChat,
+} from "@/service/assistant.service";
 
 // Limites da API (internal/assistant/domain)
 const MAX_MESSAGES = 20;
@@ -33,7 +37,9 @@ const storageKey = (userId: string) => `protrack:assistant:${userId}`;
 function loadConversation(userId: string): ChatEntry[] {
   try {
     const saved = sessionStorage.getItem(storageKey(userId));
-    return saved ? (JSON.parse(saved) as ChatEntry[]) : [];
+    if (!saved) return [];
+    // Resposta que estava chegando quando a página recarregou: descarta
+    return (JSON.parse(saved) as ChatEntry[]).filter((e) => !e.streaming);
   } catch {
     return []; // conversa salva corrompida: começa do zero
   }
@@ -45,7 +51,7 @@ function buildHistory(
   question: string,
 ): AssistantChatMessage[] {
   const previous = entries
-    .filter((e) => !e.error)
+    .filter((e) => !e.error && !e.streaming)
     .map((e) => ({
       role: e.role,
       content:
@@ -69,6 +75,8 @@ interface BiaChatContextValue {
   retry: (entry: ChatEntry) => void;
   cancel: () => void;
   newConversation: () => void;
+  /** 👍/👎 numa resposta (com comentário opcional no 👎) */
+  rate: (entryId: string, rating: AssistantRating, comment?: string) => void;
 }
 
 const BiaChatContext = createContext<BiaChatContextValue | null>(null);
@@ -114,36 +122,58 @@ export function BiaChatProvider({
     if (!question || pendingRef.current) return;
 
     const userEntry: ChatEntry = { id: newId(), role: "user", content: question };
-    setEntries([...history, userEntry]);
+    // Resposta "em construção": recebe as consultas e o texto conforme chegam
+    const replyId = newId();
+    const placeholder: ChatEntry = {
+      id: replyId,
+      role: "assistant",
+      content: "",
+      tools: [],
+      streaming: true,
+    };
+    setEntries([...history, userEntry, placeholder]);
     pendingRef.current = true;
     setPending(true);
+
+    const updateReply = (fn: (e: ChatEntry) => ChatEntry) =>
+      setEntries((curr) => curr.map((e) => (e.id === replyId ? fn(e) : e)));
 
     const controller = new AbortController();
     abortRef.current = controller;
     try {
-      const resp = await PostAssistantChat(
+      const resp = await StreamAssistantChat(
         { messages: buildHistory(history, question) },
+        {
+          onTool: (tool) =>
+            updateReply((e) => ({ ...e, tools: [...(e.tools ?? []), tool] })),
+          onDelta: (delta) =>
+            updateReply((e) => ({ ...e, content: e.content + delta })),
+          onReset: () => updateReply((e) => ({ ...e, content: "" })),
+        },
         controller.signal,
       );
-      setEntries((curr) => [
-        ...curr,
-        {
-          id: newId(),
-          role: "assistant",
-          content:
-            resp.reply ||
-            "Não consegui montar uma resposta. Tente reformular a pergunta.",
-          tools: resp.tools_used,
-          durationMs: resp.duration_ms,
-        },
-      ]);
+      // A resposta final do servidor é a fonte da verdade
+      updateReply((e) => ({
+        ...e,
+        content:
+          resp.reply ||
+          "Não consegui montar uma resposta. Tente reformular a pergunta.",
+        tools: resp.tools_used,
+        durationMs: resp.duration_ms,
+        interactionId: resp.interaction_id,
+        streaming: false,
+      }));
       setUnread(true);
     } catch (err) {
-      const message = isCancel(err)
+      const message = controller.signal.aborted
         ? "Pergunta cancelada."
-        : getApiErrorMessage(err, "Não foi possível falar com a Bia.");
+        : err instanceof AssistantStreamError
+          ? err.message
+          : "Não foi possível falar com a Bia.";
       setEntries((curr) =>
-        curr.map((e) => (e.id === userEntry.id ? { ...e, error: message } : e)),
+        curr
+          .filter((e) => e.id !== replyId)
+          .map((e) => (e.id === userEntry.id ? { ...e, error: message } : e)),
       );
     } finally {
       if (abortRef.current === controller) abortRef.current = null;
@@ -165,6 +195,21 @@ export function BiaChatProvider({
           entriesRef.current.filter((e) => e.id !== entry.id),
         ),
       cancel: () => abortRef.current?.abort(),
+      rate: (entryId, rating, comment) => {
+        const entry = entriesRef.current.find((e) => e.id === entryId);
+        if (!entry?.interactionId) return;
+        const previous = { feedback: entry.feedback, feedbackComment: entry.feedbackComment };
+        const patch = (fields: Partial<ChatEntry>) =>
+          setEntries((curr) =>
+            curr.map((e) => (e.id === entryId ? { ...e, ...fields } : e)),
+          );
+        // Otimista: marca na hora e desfaz se a API recusar
+        patch({ feedback: rating, feedbackComment: comment });
+        SendAssistantFeedback(entry.interactionId, rating, comment).catch(() => {
+          patch(previous);
+          toast.error("Não foi possível enviar sua avaliação.");
+        });
+      },
       newConversation: () => {
         abortRef.current?.abort();
         setEntries([]);

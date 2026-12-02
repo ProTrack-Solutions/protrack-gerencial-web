@@ -52,6 +52,25 @@ export async function logout(callbackUrl = "/login") {
   }
 }
 
+/**
+ * Token da sessão para chamadas fora do axios (ex.: streaming com fetch).
+ * Aplica as mesmas regras do interceptor: sessão substituída ou expirada
+ * faz logout e lança erro.
+ */
+export async function getAccessToken(): Promise<string | undefined> {
+  if (signingOut) throw new Error("Saindo da aplicação");
+  const session = await getCachedSession();
+  if (session?.error === "SessionReplaced") {
+    await logout("/login?reason=session_replaced");
+    throw new Error("Sessão encerrada por outro login");
+  }
+  if (session?.error === "RefreshAccessTokenError") {
+    await logout();
+    throw new Error("Sessão expirada");
+  }
+  return session?.accessToken;
+}
+
 // Login com o aviso de que outra sessão assumiu a conta
 const SESSION_REPLACED_URL = "/login?reason=session_replaced";
 

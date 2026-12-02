@@ -12,6 +12,10 @@ const TOOL_LABELS: Record<string, string> = {
   inadimplencia_clientes: "Inadimplência por cliente",
   sugestao_compra: "Sugestão de compra",
   agenda_financeira: "Agenda financeira",
+  buscar_produto: "Produto",
+  ficha_cliente: "Ficha do cliente",
+  consulta_vendas: "Consulta de vendas",
+  calcular: "Calculadora",
 };
 
 export function toolLabel(tool: AssistantToolUsage): string {
@@ -20,7 +24,10 @@ export function toolLabel(tool: AssistantToolUsage): string {
     const report = REPORTS.find((r) => r.type === type);
     if (report) return report.title;
   }
-  return TOOL_LABELS[tool.name] ?? tool.name;
+  // Mostra o que foi buscado: "Produto: camiseta azul", "Ficha do cliente: João"
+  const term = tool.arguments?.termo ?? tool.arguments?.busca;
+  const base = TOOL_LABELS[tool.name] ?? tool.name;
+  return typeof term === "string" && term.trim() ? `${base}: ${term.trim()}` : base;
 }
 
 /** Período consultado, quando a IA informou ("01/11 a 30/11") */
