@@ -2,7 +2,13 @@ import { Eye, EyeOff } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { authToggleClass } from "@/components/AuthShell";
-import { inputClass, labelClass, onlyDigits } from "../constants";
+import {
+  inputClass,
+  labelClass,
+  onlyDigits,
+  PASSWORD_HINT,
+  passwordError,
+} from "../constants";
 import { UserData } from "@/interfaces/auth.interface";
 import { maskCpf } from "@/utils/normalize";
 
@@ -92,6 +98,15 @@ export default function UserStep({
             )}
           </button>
         </div>
+        <p
+          className={`text-xs ${
+            user.password && passwordError(user.password)
+              ? "text-[hsl(var(--destructive))]"
+              : "text-muted-foreground"
+          }`}
+        >
+          {PASSWORD_HINT}
+        </p>
       </div>
       <div className="space-y-2">
         <Label className={labelClass}>Confirmar senha</Label>

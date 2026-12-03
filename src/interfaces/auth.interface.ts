@@ -99,6 +99,9 @@ export interface RegisterParams {
     card_last_four: string;
     card_token: string;
     plan_id: string;
+    // Link de assinatura de um plano customizado (?invite= na URL). Com ele a
+    // API usa o plano do convite e consome um uso do link.
+    invite_token?: string;
     type: string;
   };
   user: {

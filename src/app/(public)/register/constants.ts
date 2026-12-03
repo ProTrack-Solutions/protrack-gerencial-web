@@ -72,6 +72,22 @@ export const estados = [
 
 export const onlyDigits = (v: string) => v.replace(/\D/g, "");
 
+/** Mesma regra da API (validate.ValidPassword): 8+ caracteres, letra, número e especial. */
+export const PASSWORD_HINT =
+  "Mínimo de 8 caracteres, com letra, número e caractere especial (ex.: ! @ # -).";
+
+export function passwordError(password: string): string | null {
+  if (password.length < 8) return "A senha deve ter pelo menos 8 caracteres";
+  const hasLetter = /\p{L}/u.test(password);
+  const hasNumber = /\p{N}/u.test(password);
+  // Na API, especial = símbolo ou pontuação (espaço não conta).
+  const hasSpecial = /[\p{P}\p{S}]/u.test(password);
+  if (!hasLetter || !hasNumber || !hasSpecial) {
+    return "A senha deve ter pelo menos uma letra, um número e um caractere especial";
+  }
+  return null;
+}
+
 export const inputClass = authFieldClass;
 export const selectTriggerClass = authSelectTriggerClass;
 export const labelClass = authLabelClass;
