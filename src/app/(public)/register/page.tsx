@@ -1,18 +1,19 @@
 "use client";
 
-import { useState } from "react";
-import { ArrowLeft, ArrowRight, Loader2 } from "lucide-react";
+import { Suspense, useEffect, useState } from "react";
+import { ArrowLeft, ArrowRight, Loader2, TriangleAlert } from "lucide-react";
 
 import StepSidebar from "./components/StepSidebar";
 import CompanyStep from "./components/CompanyStep";
 import UserStep from "./components/UserStep";
 import PlanStep from "./components/PlanStep";
+import InvitePlanStep from "./components/InvitePlanStep";
 import PaymentStep from "./components/PaymentStep";
 import SuccessStep from "./components/SuccessStep";
 
 import { CardElement, useStripe, useElements } from "@stripe/react-stripe-js";
 
-import { onlyDigits, steps, stepTitles } from "./constants";
+import { onlyDigits, passwordError, steps, stepTitles } from "./constants";
 import {
   authBackLinkClass,
   authLinkClass,
@@ -21,7 +22,7 @@ import {
   authThemeClass,
 } from "@/components/AuthShell";
 
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import Link from "next/link";
 import {
@@ -32,9 +33,38 @@ import {
 } from "@/interfaces/auth.interface";
 import { Register as register } from "@/service/auth.service";
 import { PlansResponse } from "@/interfaces/plans.interface";
+import { GetPlanInvite } from "@/service/plans.service";
+import { getApiErrorMessage } from "@/utils/apiError";
 
-export default function Register() {
+/** Estado do link de assinatura (?invite=): plano customizado já aplicado. */
+type InviteState =
+  | { status: "none" }
+  | { status: "loading" }
+  | { status: "ready"; expiresAt: string | null }
+  | { status: "error"; message: string };
+
+// useSearchParams precisa de Suspense para a página poder ser pré-renderizada.
+export default function RegisterPage() {
+  return (
+    <Suspense fallback={null}>
+      <Register />
+    </Suspense>
+  );
+}
+
+function Register() {
   const navigate = useRouter();
+  const inviteToken = useSearchParams().get("invite")?.trim() ?? "";
+  // Resultado da busca do convite, guardado junto com o token que o gerou.
+  const [inviteResult, setInviteResult] = useState<{
+    token: string;
+    state: InviteState;
+  } | null>(null);
+  const invite: InviteState = !inviteToken
+    ? { status: "none" }
+    : inviteResult?.token === inviteToken
+      ? inviteResult.state
+      : { status: "loading" };
   const [currentStep, setCurrentStep] = useState(1);
   const [showPassword, setShowPassword] = useState(false);
 
@@ -94,6 +124,39 @@ export default function Register() {
     card_holder: "",
   });
 
+  // Link de assinatura: busca o plano do convite e deixa ele escolhido.
+  useEffect(() => {
+    if (!inviteToken) return;
+    let cancelled = false;
+    GetPlanInvite(inviteToken)
+      .then((res) => {
+        if (cancelled) return;
+        setSelectedPlan(res.plan);
+        setInviteResult({
+          token: inviteToken,
+          state: { status: "ready", expiresAt: res.expires_at },
+        });
+      })
+      .catch((error) => {
+        if (cancelled) return;
+        setInviteResult({
+          token: inviteToken,
+          state: {
+            status: "error",
+            message: getApiErrorMessage(
+              error,
+              "Não foi possível abrir este link de assinatura.",
+            ),
+          },
+        });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [inviteToken]);
+
+  const hasInvite = invite.status === "ready";
+
   // Etapa 1 = Empresa, Etapa 2 = Usuário, Etapa 3 = Plano, Etapa 4 = Pagamento
   const validateStep = (step: number): boolean => {
     if (step === 1) {
@@ -135,14 +198,19 @@ export default function Register() {
         toast("CPF deve conter 11 dígitos");
         return false;
       }
-      if (user.password.length < 8) {
-        toast("Senha deve ter pelo menos 8 caracteres");
+      const passwordProblem = passwordError(user.password);
+      if (passwordProblem) {
+        toast(passwordProblem);
         return false;
       }
       if (user.password !== user.confirmPassword) {
         toast("As senhas não coincidem");
         return false;
       }
+    }
+    if (step === 3 && !selectedPlan?.id) {
+      toast("Escolha um plano para continuar");
+      return false;
     }
     if (step === 4) {
       if (!payment?.card_holder) {
@@ -216,6 +284,8 @@ export default function Register() {
           card_last_four: String(paymentMethod.card?.last4),
           card_token: paymentMethod.id,
           plan_id: selectedPlan?.id ?? "",
+          // Com convite, a API usa o plano do link (o plan_id acima é o mesmo).
+          ...(hasInvite ? { invite_token: inviteToken } : {}),
           type: "card",
         },
         idempotency_key: crypto.randomUUID(), // Gera um UUID para idempotência
@@ -274,10 +344,12 @@ export default function Register() {
 
       if (currentStep < steps.length) setCurrentStep(currentStep + 1);
     } catch (error) {
-      const message =
-        error instanceof Error
+      const fallback = "Erro ao concluir o cadastro. Tente novamente.";
+      const message = isAxiosLike(error)
+        ? getApiErrorMessage(error, fallback)
+        : error instanceof Error
           ? error.message
-          : "Erro ao concluir o cadastro. Tente novamente.";
+          : fallback;
       toast(message);
     } finally {
       setIsSubmitting(false);
@@ -334,85 +406,111 @@ export default function Register() {
             key={currentStep}
             className="hero-in rounded-3xl border border-border bg-card p-6 shadow-[0_24px_60px_-28px_hsl(222_35%_15%/0.35)] sm:p-10"
           >
-            <div className="mb-8">
-              <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
-                {stepTitles[currentStep].title}
-              </h2>
-              <p className="mt-2 text-muted-foreground">
-                {stepTitles[currentStep].subtitle}
-              </p>
-            </div>
-
-            {currentStep === 1 && (
-              <CompanyStep company={company} setCompany={setCompany} />
-            )}
-
-            {currentStep === 2 && (
-              <UserStep
-                user={user}
-                setUser={setUser}
-                showPassword={showPassword}
-                setShowPassword={setShowPassword}
+            {invite.status === "error" ? (
+              <InviteError
+                message={invite.message}
+                onContinue={() => navigate.replace("/register")}
               />
-            )}
-
-            {currentStep === 3 && (
-              <PlanStep
-                selectedPlan={selectedPlan}
-                setSelectedPlan={setSelectedPlan}
-              />
-            )}
-
-            {currentStep === 4 && (
-              <PaymentStep
-                payment={payment || ({} as PaymentData)}
-                setPayment={setPayment}
-                plan={selectedPlan}
-              />
-            )}
-
-            {currentStep === 5 && (
-              <SuccessStep
-                user={user}
-                company={company}
-                payment={payment || ({} as PaymentData)}
-                plan={selectedPlan}
-                trialEnd={trialEnd}
-                onFinish={handleFinish}
-              />
-            )}
-
-            {currentStep < 5 && (
-              <div className="mt-8 flex items-center gap-3">
-                {currentStep > 1 && (
-                  <button
-                    type="button"
-                    onClick={handleBack}
-                    disabled={isSubmitting}
-                    className={`${authSecondaryButtonClass} w-auto! px-6`}
-                  >
-                    <ArrowLeft className="mr-2 h-4 w-4" /> Voltar
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={currentStep === 4 ? handleSubmit : handleNext}
-                  disabled={isSubmitting}
-                  className={`${authPrimaryButtonClass} flex-1`}
-                >
-                  {isSubmitting ? (
-                    <>
-                      <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                      Confirmando pagamento...
-                    </>
-                  ) : (
-                    <>
-                      {currentStep === 4 ? "Finalizar cadastro" : "Continuar"}
-                      <ArrowRight className="ml-2 h-5 w-5" />
-                    </>
-                  )}
-                </button>
+            ) : invite.status === "loading" ? (
+              <div className="flex items-center justify-center gap-2 py-16 text-muted-foreground">
+                <Loader2 className="h-5 w-5 animate-spin" />
+                Carregando seu plano...
               </div>
+            ) : (
+              <>
+                <div className="mb-8">
+                  <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
+                    {currentStep === 3 && hasInvite
+                      ? "Seu plano"
+                      : stepTitles[currentStep].title}
+                  </h2>
+                  <p className="mt-2 text-muted-foreground">
+                    {currentStep === 3 && hasInvite
+                      ? "Uma condição preparada especialmente para você."
+                      : stepTitles[currentStep].subtitle}
+                  </p>
+                </div>
+
+                {currentStep === 1 && (
+                  <CompanyStep company={company} setCompany={setCompany} />
+                )}
+
+                {currentStep === 2 && (
+                  <UserStep
+                    user={user}
+                    setUser={setUser}
+                    showPassword={showPassword}
+                    setShowPassword={setShowPassword}
+                  />
+                )}
+
+                {currentStep === 3 &&
+                  (hasInvite ? (
+                    <InvitePlanStep
+                      plan={selectedPlan}
+                      expiresAt={invite.expiresAt}
+                    />
+                  ) : (
+                    <PlanStep
+                      selectedPlan={selectedPlan}
+                      setSelectedPlan={setSelectedPlan}
+                    />
+                  ))}
+
+                {currentStep === 4 && (
+                  <PaymentStep
+                    payment={payment || ({} as PaymentData)}
+                    setPayment={setPayment}
+                    plan={selectedPlan}
+                  />
+                )}
+
+                {currentStep === 5 && (
+                  <SuccessStep
+                    user={user}
+                    company={company}
+                    payment={payment || ({} as PaymentData)}
+                    plan={selectedPlan}
+                    trialEnd={trialEnd}
+                    onFinish={handleFinish}
+                  />
+                )}
+
+                {currentStep < 5 && (
+                  <div className="mt-8 flex items-center gap-3">
+                    {currentStep > 1 && (
+                      <button
+                        type="button"
+                        onClick={handleBack}
+                        disabled={isSubmitting}
+                        className={`${authSecondaryButtonClass} w-auto! px-6`}
+                      >
+                        <ArrowLeft className="mr-2 h-4 w-4" /> Voltar
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={currentStep === 4 ? handleSubmit : handleNext}
+                      disabled={isSubmitting}
+                      className={`${authPrimaryButtonClass} flex-1`}
+                    >
+                      {isSubmitting ? (
+                        <>
+                          <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                          Confirmando pagamento...
+                        </>
+                      ) : (
+                        <>
+                          {currentStep === 4
+                            ? "Finalizar cadastro"
+                            : "Continuar"}
+                          <ArrowRight className="ml-2 h-5 w-5" />
+                        </>
+                      )}
+                    </button>
+                  </div>
+                )}
+              </>
             )}
           </div>
 
@@ -426,6 +524,48 @@ export default function Register() {
           )}
         </div>
       </div>
+    </div>
+  );
+}
+
+function isAxiosLike(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    (error as { isAxiosError?: boolean }).isAxiosError === true
+  );
+}
+
+/** Link de assinatura inválido, expirado, revogado ou já usado. */
+function InviteError({
+  message,
+  onContinue,
+}: {
+  message: string;
+  onContinue: () => void;
+}) {
+  return (
+    <div className="flex flex-col items-center gap-4 py-6 text-center">
+      <div className="grid h-12 w-12 place-items-center rounded-full bg-[hsl(var(--destructive)/0.1)] text-[hsl(var(--destructive))]">
+        <TriangleAlert className="h-6 w-6" />
+      </div>
+      <div>
+        <h2 className="font-display text-2xl font-extrabold tracking-tight">
+          Link de assinatura indisponível
+        </h2>
+        <p className="mt-2 text-muted-foreground">{message}</p>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Fale com quem enviou o link para receber um novo, ou siga com os
+          planos do site.
+        </p>
+      </div>
+      <button
+        type="button"
+        onClick={onContinue}
+        className={`${authSecondaryButtonClass} w-auto! px-6`}
+      >
+        Ver planos do site
+      </button>
     </div>
   );
 }
