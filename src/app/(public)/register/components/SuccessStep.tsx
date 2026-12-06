@@ -7,6 +7,7 @@ import {
 } from "@/interfaces/auth.interface";
 import { PlansResponse } from "@/interfaces/plans.interface";
 import { formatDate } from "@/utils/dateFormat";
+import { maskCnpj } from "@/utils/normalize";
 
 interface SuccessStepProps {
   user: UserData;
@@ -70,7 +71,7 @@ export default function SuccessStep({
         </div>
         <div className="flex justify-between">
           <span className="text-muted-foreground">CNPJ:</span>
-          <span className="font-medium">{company.document}</span>
+          <span className="font-medium">{maskCnpj(company.document)}</span>
         </div>
         <div className="flex justify-between">
           <span className="text-muted-foreground">Cartão:</span>

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useInfiniteClients } from "@/hooks/useInfiniteClients";
+import { maskCpf } from "@/utils/normalize";
 
 function useDebouncedValue<T>(value: T, delay: number): T {
   const [debounced, setDebounced] = useState(value);
@@ -79,7 +80,7 @@ export function CustomerPicker({
                 className="flex w-full cursor-pointer flex-col items-start rounded-md px-2 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-muted"
               >
                 <span className="font-medium">{client.full_name}</span>
-                {client.cpf && <span className="text-xs text-muted-foreground">{client.cpf}</span>}
+                {client.cpf && <span className="text-xs text-muted-foreground">{maskCpf(client.cpf)}</span>}
               </button>
             ))
           )}
