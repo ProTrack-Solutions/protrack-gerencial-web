@@ -2,6 +2,9 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { getInitialRoute } from "@/const/moduleAccess.const";
 
+// Documentos legais: abertos para qualquer um, logado ou não.
+const LEGAL_PATHS = ["/termos", "/privacidade", "/cookies", "/reembolso"];
+
 export default auth((req) => {
   // Sessão com erro (substituída por outro login ou refresh que falhou) já
   // morreu no backend: conta como deslogado. Senão o /demo e o /login
@@ -26,7 +29,8 @@ export default auth((req) => {
     nextUrl.pathname === "/register" ||
     isRoot ||
     nextUrl.pathname === "/forgot-password" ||
-    nextUrl.pathname === "/reset-password";
+    nextUrl.pathname === "/reset-password" ||
+    LEGAL_PATHS.includes(nextUrl.pathname);
 
   // 1. Se estiver deslogado e tentar acessar uma rota privada, vai para o login
   if (!isLoggedIn && !isPublicRoute) {

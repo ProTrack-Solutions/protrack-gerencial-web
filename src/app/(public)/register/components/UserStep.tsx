@@ -5,12 +5,10 @@ import { authToggleClass } from "@/components/AuthShell";
 import {
   inputClass,
   labelClass,
-  onlyDigits,
   PASSWORD_HINT,
   passwordError,
 } from "../constants";
 import { UserData } from "@/interfaces/auth.interface";
-import { maskCpf } from "@/utils/normalize";
 
 interface UserStepProps {
   user: UserData;
@@ -36,34 +34,19 @@ export default function UserStep({
           className={inputClass}
         />
       </div>
-      <div className="grid gap-5 md:grid-cols-2">
-        <div className="space-y-2">
-          <Label className={labelClass}>Usuário</Label>
-          <Input
-            placeholder="Ex: joao.silva"
-            value={user.username}
-            onChange={(e) =>
-              setUser({
-                ...user,
-                username: e.target.value.toLowerCase().replace(/\s/g, "."),
-              })
-            }
-            className={inputClass}
-          />
-        </div>
-        <div className="space-y-2">
-          <Label className={labelClass}>CPF</Label>
-          <Input
-            placeholder="000.000.000-00"
-            inputMode="numeric"
-            maxLength={14}
-            value={maskCpf(user.document)}
-            onChange={(e) =>
-              setUser({ ...user, document: onlyDigits(e.target.value) })
-            }
-            className={inputClass}
-          />
-        </div>
+      <div className="space-y-2">
+        <Label className={labelClass}>Usuário</Label>
+        <Input
+          placeholder="Ex: joao.silva"
+          value={user.username}
+          onChange={(e) =>
+            setUser({
+              ...user,
+              username: e.target.value.toLowerCase().replace(/\s/g, "."),
+            })
+          }
+          className={inputClass}
+        />
       </div>
       <div className="space-y-2">
         <Label className={labelClass}>Email</Label>

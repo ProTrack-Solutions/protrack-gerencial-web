@@ -1,17 +1,19 @@
 import Link from "next/link";
 import logo from "@/assets/logo-gerencial-dark.svg";
 import Image from "next/image";
+import { COMPANY, LEGAL_LINKS } from "@/lib/legal";
+import { CookiePreferencesButton } from "@/components/CookieConsent/CookiePreferencesButton";
 
 const systemLinks: [string, string][] = [
-  ["Estoque", "#modulo-estoque"],
-  ["Financeiro", "#modulo-financeiro"],
-  ["Vendas", "#modulo-vendas"],
-  ["Recursos", "#recursos"],
+  ["Estoque", "/#modulo-estoque"],
+  ["Financeiro", "/#modulo-financeiro"],
+  ["Vendas", "/#modulo-vendas"],
+  ["Recursos", "/#recursos"],
 ];
 
 const companyLinks: [string, string][] = [
-  ["Planos", "#planos"],
-  ["Perguntas frequentes", "#faq"],
+  ["Planos", "/#planos"],
+  ["Perguntas frequentes", "/#faq"],
   ["Ver demonstração", "/demo"],
   ["Criar conta", "/register"],
 ];
@@ -23,7 +25,7 @@ export function Footer() {
   return (
     <footer className="relative overflow-hidden bg-[hsl(var(--night))] text-white">
       <div className="mx-auto max-w-7xl px-5">
-        <div className="grid gap-10 border-t border-white/10 py-16 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1.5fr]">
+        <div className="grid gap-10 border-t border-white/10 py-16 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1.2fr_1.5fr]">
           <div className="sm:col-span-2 lg:col-span-1">
             <Image
               src={logo}
@@ -60,7 +62,7 @@ export function Footer() {
             <ul className="mt-5 space-y-3 text-sm">
               {companyLinks.map(([l, href]) => (
                 <li key={href}>
-                  {href.startsWith("#") ? (
+                  {href.startsWith("/#") ? (
                     <a href={href} className={linkClass}>
                       {l}
                     </a>
@@ -75,12 +77,30 @@ export function Footer() {
           </div>
 
           <div>
+            <h3 className="text-xs font-bold uppercase tracking-[0.25em] text-[hsl(255_80%_82%)]">
+              Legal
+            </h3>
+            <ul className="mt-5 space-y-3 text-sm">
+              {LEGAL_LINKS.map(([l, href]) => (
+                <li key={href}>
+                  <Link href={href} className={linkClass}>
+                    {l}
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <CookiePreferencesButton className={`${linkClass} text-left`} />
+              </li>
+            </ul>
+          </div>
+
+          <div>
             <h3 className="text-xs font-bold uppercase tracking-[0.25em] text-[hsl(21_95%_72%)]">
               Contato
             </h3>
             <ul className="mt-5 space-y-4 text-sm">
               <li>
-                <span className="block text-xs text-white/40">Suporte</span>
+                <span className="block text-xs text-white/65">Suporte</span>
                 <a
                   href="mailto:suporte.protrack@ptsolutionss.com"
                   className="break-words text-white/65 transition-colors hover:text-white"
@@ -89,12 +109,23 @@ export function Footer() {
                 </a>
               </li>
               <li>
-                <span className="block text-xs text-white/40">Contato</span>
+                <span className="block text-xs text-white/65">Contato</span>
                 <a
                   href="mailto:contato.protrack@ptsolutionss.com"
                   className="break-words text-white/65 transition-colors hover:text-white"
                 >
                   contato.protrack@ptsolutionss.com
+                </a>
+              </li>
+              <li>
+                <span className="block text-xs text-white/65">
+                  Privacidade (Encarregado/DPO)
+                </span>
+                <a
+                  href={`mailto:${COMPANY.dpoEmail}`}
+                  className="break-words text-white/65 transition-colors hover:text-white"
+                >
+                  {COMPANY.dpoEmail}
                 </a>
               </li>
             </ul>
@@ -110,8 +141,12 @@ export function Footer() {
         </p>
       </div>
 
-      <div className="relative border-t border-white/10 py-6 text-center text-xs text-white/45">
-        © {new Date().getFullYear()} ProTrack Gerencial. Todos os direitos reservados.
+      <div className="relative space-y-1 border-t border-white/10 px-5 py-6 text-center text-xs text-white/70">
+        <p>
+          © {new Date().getFullYear()} {COMPANY.brand} · {COMPANY.legalName} ·
+          {COMPANY.documentLabel} {COMPANY.document}
+        </p>
+        <p>{COMPANY.address}</p>
       </div>
     </footer>
   );
