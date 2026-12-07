@@ -35,6 +35,7 @@ import { Register as register } from "@/service/auth.service";
 import { PlansResponse } from "@/interfaces/plans.interface";
 import { GetPlanInvite } from "@/service/plans.service";
 import { getApiErrorMessage } from "@/utils/apiError";
+import { LEGAL_VERSIONS } from "@/lib/legal";
 
 /** Estado do link de assinatura (?invite=): plano customizado já aplicado. */
 type InviteState =
@@ -92,8 +93,8 @@ function Register() {
     username: "",
     password: "",
     confirmPassword: "",
-    document: "",
   });
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
 
   const [selectedPlan, setSelectedPlan] = useState<PlansResponse>({
     active: true,
@@ -184,18 +185,8 @@ function Register() {
       }
     }
     if (step === 2) {
-      if (
-        !user.name ||
-        !user.email ||
-        !user.username ||
-        !user.password ||
-        !user.document
-      ) {
+      if (!user.name || !user.email || !user.username || !user.password) {
         toast("Preencha todos os campos do usuário");
-        return false;
-      }
-      if (onlyDigits(user.document).length !== 11) {
-        toast("CPF deve conter 11 dígitos");
         return false;
       }
       const passwordProblem = passwordError(user.password);
@@ -217,6 +208,10 @@ function Register() {
         toast("Informe o nome impresso no cartão");
         return false;
       }
+      if (!acceptedTerms) {
+        toast("Para continuar, aceite os Termos de uso e a Política de privacidade");
+        return false;
+      }
     }
     return true;
   };
@@ -227,6 +222,7 @@ function Register() {
   const [trialEnd, setTrialEnd] = useState<string | null>(null);
 
   const handleSubmit = async (): Promise<void> => {
+    if (!validateStep(4)) return;
     if (!stripe || !elements) {
       toast("Aguarde o carregamento do formulário de pagamento.");
       return;
@@ -275,7 +271,6 @@ function Register() {
           email: user.email,
           username: user.username,
           password: user.password,
-          document: user.document,
         },
         payment: {
           card_brand: paymentMethod.card?.brand || "",
@@ -289,6 +284,11 @@ function Register() {
           type: "card",
         },
         idempotency_key: crypto.randomUUID(), // Gera um UUID para idempotência
+        legal: {
+          accepted_terms: acceptedTerms,
+          terms_version: LEGAL_VERSIONS.terms,
+          privacy_version: LEGAL_VERSIONS.privacy,
+        },
       };
 
       const registerResponse = await register(payload);
@@ -462,6 +462,8 @@ function Register() {
                     payment={payment || ({} as PaymentData)}
                     setPayment={setPayment}
                     plan={selectedPlan}
+                    acceptedTerms={acceptedTerms}
+                    setAcceptedTerms={setAcceptedTerms}
                   />
                 )}
 

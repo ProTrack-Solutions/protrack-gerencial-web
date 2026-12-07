@@ -26,7 +26,6 @@ export interface UserData {
   username: string;
   password: string;
   confirmPassword: string;
-  document: string;
 }
 
 export interface CompanyData {
@@ -105,11 +104,16 @@ export interface RegisterParams {
     type: string;
   };
   user: {
-    document: string;
     email: string;
     name: string;
     password: string;
     username: string;
   };
   idempotency_key: string;
+  // Aceite dos Termos de Uso e da Política de Privacidade (versões exibidas).
+  legal: {
+    accepted_terms: boolean;
+    terms_version: string;
+    privacy_version: string;
+  };
 }
