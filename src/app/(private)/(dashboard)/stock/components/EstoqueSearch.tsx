@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Layers, Search, Tag, X } from "lucide-react";
+import Link from "next/link";
+import { Layers, Search, Settings2, Tag, X } from "lucide-react";
 import FilterPopOver, { FiltrosReceber } from "@/components/FilterPopOver";
 
 const types: { value: string; label: string; hint: string }[] = [
@@ -120,6 +121,15 @@ export function EstoqueSearch({
             </span>
           </button>
         )}
+
+        <Link
+          href="/config/labels"
+          aria-label="Personalizar etiqueta"
+          title="Personalizar etiqueta"
+          className="grid h-9 w-9 place-items-center rounded-full border border-border bg-background text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        >
+          <Settings2 className="h-4 w-4" />
+        </Link>
 
         <button
           type="button"

@@ -38,6 +38,7 @@ export const CONFIG_ROUTE_ACCESS: RouteAccessRule[] = [
   { path: "/config/user" }, // perfil próprio, sem módulo
   { path: "/config/financial", module: "financial" },
   { path: "/config/product-categories", module: "inventory" },
+  { path: "/config/labels", module: "inventory" },
   { path: "/config/vendors", module: "inventory" },
   { path: "/config/departments" }, // gestão de departamentos, sem módulo
   { path: "/config/system", role: "ADMIN" }, // hoje só tem config de WhatsApp
