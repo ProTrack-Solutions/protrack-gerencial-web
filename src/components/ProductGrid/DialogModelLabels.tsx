@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { Loader2, Tag } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -14,6 +15,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { ModelVariation } from "@/interfaces/products.interface";
 import { useModelVariations } from "@/hooks/useProductGrid";
+import { useLabelTemplate } from "@/hooks/useLabelTemplate";
 import { GenerateLabel } from "@/service/label.service";
 import { getApiErrorMessage } from "@/utils/apiError";
 import { GridMatrix } from "./GridMatrix";
@@ -40,8 +42,10 @@ export function DialogModelLabels({ modelName, onOpenChange }: DialogModelLabels
             Etiquetas de {modelName}
           </DialogTitle>
           <DialogDescription>
-            Já vem preenchido com uma etiqueta por peça em estoque. Cada etiqueta
-            mostra o modelo, a cor e o tamanho.
+            Já vem preenchido com uma etiqueta por peça em estoque.{" "}
+            <Link href="/config/labels" className="text-primary hover:underline">
+              Personalizar etiqueta
+            </Link>
           </DialogDescription>
         </DialogHeader>
 
@@ -70,7 +74,12 @@ function LabelsForm({ variations, onDone }: { variations: ModelVariation[]; onDo
   const [copies, setCopies] = useState<Record<string, number>>(() => fill((v) => Math.max(0, v.quantity)));
   const [generating, setGenerating] = useState(false);
 
+  const { data: template } = useLabelTemplate();
+  const paper = template?.config.paper;
+
   const total = Object.values(copies).reduce((s, q) => s + q, 0);
+
+  const pages = paper && Math.ceil(total / (paper.columns * paper.rows));
 
   const generate = async () => {
     if (!total || total > MAX_LABELS) return;
@@ -127,8 +136,8 @@ function LabelsForm({ variations, onDone }: { variations: ModelVariation[]; onDo
       <DialogFooter className="items-center gap-3 sm:justify-between">
         <p className="text-sm text-muted-foreground">
           <span className="font-semibold text-foreground">{total}</span>{" "}
-          {total === 1 ? "etiqueta" : "etiquetas"} · {Math.ceil(total / 65)}{" "}
-          {Math.ceil(total / 65) === 1 ? "folha" : "folhas"} A4
+          {total === 1 ? "etiqueta" : "etiquetas"}
+          {pages !== undefined && ` · ${pages} ${pages === 1 ? "página" : "páginas"}`}
         </p>
         <div className="flex gap-2">
           <Button type="button" variant="outline" onClick={onDone} className="cursor-pointer">

@@ -14,6 +14,7 @@ import {
   Building2,
   Crown,
   Users,
+  Tag,
 } from "lucide-react";
 import { useModuleAccess } from "@/hooks/useModuleAccess";
 import { findRouteAccessRule } from "@/const/moduleAccess.const";
@@ -52,6 +53,14 @@ export default function LayoutConfig({
       titulo: "Categorias de Produto",
       icone: Package,
       descricao: "Cadastro e gestão de categorias",
+      module: "inventory",
+    },
+    {
+      id: "etiquetas",
+      href: "/config/labels",
+      titulo: "Etiquetas",
+      icone: Tag,
+      descricao: "Logo, campos e papel das etiquetas",
       module: "inventory",
     },
     {
