@@ -46,6 +46,7 @@ import { Gender } from "@/enum/gender.enum";
 import { estados } from "@/const/states.const";
 import { UpdateClient } from "@/service/clients.service";
 import { useClients } from "@/hooks/useClients";
+import { maskField, maskFields } from "@/utils/normalize";
 
 interface DialogEditClientsProps {
   open: boolean;
@@ -87,7 +88,7 @@ export function DialogEditClients({
   const birthDay = clients?.birth_date ? String(clients.birth_date).slice(0, 10) : "";
 
   const [formData, setFormData] = useState<UpdatedClient>(() =>
-    clients ? { ...clients, birth_date: birthDay } : emptyClients,
+    clients ? maskFields({ ...clients, birth_date: birthDay }) : emptyClients,
   );
 
   const [date, setDate] = useState<Date | undefined>(() => {
@@ -97,7 +98,7 @@ export function DialogEditClients({
   });
 
   const handleChange = (field: keyof UpdatedClient, value: string | number) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
+    setFormData((prev) => ({ ...prev, [field]: maskField(field, value) }));
   };
 
   const handleDateChange = (selectedDate: Date | undefined) => {

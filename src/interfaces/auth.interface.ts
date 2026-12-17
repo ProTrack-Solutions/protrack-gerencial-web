@@ -26,7 +26,6 @@ export interface UserData {
   username: string;
   password: string;
   confirmPassword: string;
-  document: string;
 }
 
 export interface CompanyData {
@@ -99,14 +98,22 @@ export interface RegisterParams {
     card_last_four: string;
     card_token: string;
     plan_id: string;
+    // Link de assinatura de um plano customizado (?invite= na URL). Com ele a
+    // API usa o plano do convite e consome um uso do link.
+    invite_token?: string;
     type: string;
   };
   user: {
-    document: string;
     email: string;
     name: string;
     password: string;
     username: string;
   };
   idempotency_key: string;
+  // Aceite dos Termos de Uso e da Política de Privacidade (versões exibidas).
+  legal: {
+    accepted_terms: boolean;
+    terms_version: string;
+    privacy_version: string;
+  };
 }

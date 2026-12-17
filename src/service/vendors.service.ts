@@ -5,6 +5,7 @@ import {
   UpdateVendorParams,
 } from "@/interfaces/vendors.interface";
 import { api } from "./api";
+import { toApiPayload } from "@/utils/normalize";
 
 export const ListVendorsIsActive = async (): Promise<ListVendorsResponse[]> => {
   const response = await api.get<ListVendorsResponse[]>(
@@ -21,14 +22,14 @@ export const ListVendors = async (): Promise<ListVendorsResponse[]> => {
 export const CreateVendors = async (
   params: CreateVendorsParams,
 ): Promise<void> => {
-  await api.post("/vendors", params);
+  await api.post("/vendors", toApiPayload(params));
 };
 
 export const UpdateVendor = async (
   vendorId: string,
   params: UpdateVendorParams,
 ): Promise<void> => {
-  await api.put(`/vendors/${vendorId}`, params);
+  await api.put(`/vendors/${vendorId}`, toApiPayload(params));
 };
 
 export const ToggleVendor = async (

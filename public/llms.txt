@@ -9,5 +9,11 @@ ProTrack Solutions é uma empresa de tecnologia que desenvolve softwares para si
 - [Criar conta](https://www.ptsolutionss.com/register): cadastro gratuito para começar a usar o sistema.
 - [Login](https://www.ptsolutionss.com/login): acesso à área logada para clientes já cadastrados.
 
+## Legal
+- [Termos de uso](https://www.ptsolutionss.com/termos): regras de uso, planos, cobrança e responsabilidades.
+- [Política de privacidade](https://www.ptsolutionss.com/privacidade): tratamento de dados pessoais conforme a LGPD.
+- [Política de cookies](https://www.ptsolutionss.com/cookies): cookies usados e como gerenciá-los.
+- [Cancelamento e reembolso](https://www.ptsolutionss.com/reembolso): cancelamento, arrependimento de 7 dias e reembolso.
+
 ## Optional
 - [Sitemap](https://www.ptsolutionss.com/sitemap.xml): lista completa de páginas públicas indexáveis do site.

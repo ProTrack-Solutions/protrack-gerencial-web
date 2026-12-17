@@ -20,6 +20,7 @@ import {
   ListVendorsResponse,
 } from "@/interfaces/vendors.interface";
 import { CreateVendors, UpdateVendor } from "@/service/vendors.service";
+import { maskField, maskFields } from "@/utils/normalize";
 
 const empty: CreateVendorsParams = {
   name: "",
@@ -44,14 +45,14 @@ interface Props {
 
 export function DialogNewVendors({ open, onOpenChange, fornecedor }: Props) {
   const [data, setData] = useState<CreateVendorsParams>(() =>
-    fornecedor ? { ...empty, ...fornecedor } : empty,
+    fornecedor ? maskFields({ ...empty, ...fornecedor }) : empty,
   );
   const isEdit = !!fornecedor?.id;
 
   const update = <K extends keyof CreateVendorsParams>(
     field: K,
     value: CreateVendorsParams[K],
-  ) => setData((prev) => ({ ...prev, [field]: value }));
+  ) => setData((prev) => ({ ...prev, [field]: maskField(field, value) }));
 
   const handleSubmit = async (e: React.FormEvent) => {
     try {

@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { CreditCard, Lock } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
 import { CardElement } from "@stripe/react-stripe-js";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -12,6 +14,8 @@ interface PaymentStepProps {
   payment: PaymentData;
   setPayment: (payment: PaymentData) => void;
   plan: PlansResponse;
+  acceptedTerms: boolean;
+  setAcceptedTerms: (accepted: boolean) => void;
 }
 
 const cardElementOptions = {
@@ -35,6 +39,8 @@ export default function PaymentStep({
   payment,
   setPayment,
   plan,
+  acceptedTerms,
+  setAcceptedTerms,
 }: PaymentStepProps) {
   const originalPriceCents = getOriginalPriceCents(plan);
   const hasTrial = plan.trial_days > 0;
@@ -125,6 +131,43 @@ export default function PaymentStep({
           </p>
         </div>
       )}
+
+      <div className="flex items-start gap-3 rounded-2xl border border-border p-4">
+        <Checkbox
+          id="accept-terms"
+          checked={acceptedTerms}
+          onCheckedChange={(v) => setAcceptedTerms(v === true)}
+          aria-required="true"
+          className="mt-0.5 size-5"
+        />
+        <label htmlFor="accept-terms" className="text-sm leading-relaxed">
+          Li e aceito os{" "}
+          <Link
+            href="/termos"
+            target="_blank"
+            className="font-semibold text-[hsl(211_65%_38%)] underline underline-offset-2"
+          >
+            Termos de uso
+          </Link>
+          , a{" "}
+          <Link
+            href="/privacidade"
+            target="_blank"
+            className="font-semibold text-[hsl(211_65%_38%)] underline underline-offset-2"
+          >
+            Política de privacidade
+          </Link>{" "}
+          e a{" "}
+          <Link
+            href="/reembolso"
+            target="_blank"
+            className="font-semibold text-[hsl(211_65%_38%)] underline underline-offset-2"
+          >
+            Política de cancelamento e reembolso
+          </Link>
+          , e autorizo a cobrança recorrente no cartão informado.
+        </label>
+      </div>
 
       <div className="flex items-center gap-2 text-xs text-muted-foreground">
         <Lock className="h-3 w-3" /> Os dados do cartão são processados

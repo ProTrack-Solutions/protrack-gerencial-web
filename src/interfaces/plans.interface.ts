@@ -29,3 +29,11 @@ export interface PlanFeature {
   plan_id: string;
   updated_at: string;
 }
+
+/** GET /plan-invites/:token — plano de um link de assinatura válido. */
+export interface PlanInviteResponse {
+  plan: PlansResponse;
+  remaining_uses: number;
+  // null quando o link não expira.
+  expires_at: string | null;
+}

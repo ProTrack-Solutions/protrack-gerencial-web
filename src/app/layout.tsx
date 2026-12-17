@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { Geist } from "next/font/google";
-import Script from "next/script";
 import { cn } from "@/lib/utils";
 import StripeProvider from "@/providers/stripe-provider";
 import { Toaster } from "sonner";
+import CookieConsent from "@/components/CookieConsent";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -28,20 +28,9 @@ export default function RootLayout({
   return (
     <html lang="pt-BR" className={cn("font-sans", geist.variable)}>
       <body>
-        <Script
-          src="https://www.googletagmanager.com/gtag/js?id=G-XGQK1HZGML"
-          strategy="afterInteractive"
-        />
-        <Script id="google-analytics" strategy="afterInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', 'G-XGQK1HZGML');
-          `}
-        </Script>
         <Toaster theme="light" richColors closeButton position="top-right" />
         <StripeProvider>{children}</StripeProvider>
+        <CookieConsent />
       </body>
     </html>
   );

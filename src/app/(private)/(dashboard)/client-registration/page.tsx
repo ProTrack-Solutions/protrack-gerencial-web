@@ -10,6 +10,7 @@ import { format } from "date-fns";
 import { CreateClient } from "@/service/clients.service";
 import { toast } from "sonner";
 import { ClienteFormData, initialData } from "@/interfaces/client.interface";
+import { maskField } from "@/utils/normalize";
 
 export default function ClientRegistration() {
   const [formData, setFormData] = useState<ClienteFormData>(initialData);
@@ -17,7 +18,7 @@ export default function ClientRegistration() {
   const [loaging, setLoaging] = useState(false);
 
   const handleChange = (field: keyof ClienteFormData, value: string) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
+    setFormData((prev) => ({ ...prev, [field]: maskField(field, value) }));
   };
 
   const handleDateChange = (selectedDate: Date | undefined) => {

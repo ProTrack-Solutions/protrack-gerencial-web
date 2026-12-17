@@ -2,7 +2,12 @@ import { Eye, EyeOff } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { authToggleClass } from "@/components/AuthShell";
-import { inputClass, labelClass, onlyDigits } from "../constants";
+import {
+  inputClass,
+  labelClass,
+  PASSWORD_HINT,
+  passwordError,
+} from "../constants";
 import { UserData } from "@/interfaces/auth.interface";
 
 interface UserStepProps {
@@ -29,34 +34,19 @@ export default function UserStep({
           className={inputClass}
         />
       </div>
-      <div className="grid gap-5 md:grid-cols-2">
-        <div className="space-y-2">
-          <Label className={labelClass}>Usuário</Label>
-          <Input
-            placeholder="Ex: joao.silva"
-            value={user.username}
-            onChange={(e) =>
-              setUser({
-                ...user,
-                username: e.target.value.toLowerCase().replace(/\s/g, "."),
-              })
-            }
-            className={inputClass}
-          />
-        </div>
-        <div className="space-y-2">
-          <Label className={labelClass}>CPF</Label>
-          <Input
-            placeholder="000.000.000-00"
-            inputMode="numeric"
-            maxLength={14}
-            value={user.document}
-            onChange={(e) =>
-              setUser({ ...user, document: onlyDigits(e.target.value) })
-            }
-            className={inputClass}
-          />
-        </div>
+      <div className="space-y-2">
+        <Label className={labelClass}>Usuário</Label>
+        <Input
+          placeholder="Ex: joao.silva"
+          value={user.username}
+          onChange={(e) =>
+            setUser({
+              ...user,
+              username: e.target.value.toLowerCase().replace(/\s/g, "."),
+            })
+          }
+          className={inputClass}
+        />
       </div>
       <div className="space-y-2">
         <Label className={labelClass}>Email</Label>
@@ -91,6 +81,15 @@ export default function UserStep({
             )}
           </button>
         </div>
+        <p
+          className={`text-xs ${
+            user.password && passwordError(user.password)
+              ? "text-[hsl(var(--destructive))]"
+              : "text-muted-foreground"
+          }`}
+        >
+          {PASSWORD_HINT}
+        </p>
       </div>
       <div className="space-y-2">
         <Label className={labelClass}>Confirmar senha</Label>
