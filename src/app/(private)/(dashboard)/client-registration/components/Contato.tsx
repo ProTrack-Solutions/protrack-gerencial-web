@@ -3,13 +3,22 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Mail, Phone } from "lucide-react";
 import { ClienteFormData } from "@/interfaces/client.interface";
+import { Checkbox } from "@/components/ui/checkbox";
+import { WHATSAPP_OPT_IN_LABEL } from "@/components/WhatsappOptInToggle";
 
 interface ContatoProps {
   formData: ClienteFormData;
   onChange: (field: keyof ClienteFormData, value: string) => void;
+  whatsappOptIn?: boolean;
+  onWhatsappOptInChange?: (optIn: boolean) => void;
 }
 
-export function Contato({ formData, onChange }: ContatoProps) {
+export function Contato({
+  formData,
+  onChange,
+  whatsappOptIn = false,
+  onWhatsappOptInChange,
+}: ContatoProps) {
   return (
     <Card className="border-border/50">
       <CardContent className="p-6 space-y-5">
@@ -87,6 +96,23 @@ export function Contato({ formData, onChange }: ContatoProps) {
             />
           </div>
         </div>
+
+        {onWhatsappOptInChange && (
+          <div className="flex items-start gap-3 rounded-lg border border-border/50 p-3">
+            <Checkbox
+              id="whatsapp_opt_in"
+              className="mt-0.5 cursor-pointer"
+              checked={whatsappOptIn}
+              onCheckedChange={(v) => onWhatsappOptInChange(v === true)}
+            />
+            <Label
+              htmlFor="whatsapp_opt_in"
+              className="text-sm font-normal leading-snug cursor-pointer"
+            >
+              {WHATSAPP_OPT_IN_LABEL}
+            </Label>
+          </div>
+        )}
       </CardContent>
     </Card>
   );

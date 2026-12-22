@@ -27,6 +27,8 @@ export interface Client {
   address_zipcode: string;
   address_country: string;
   balance_due: number;
+  /** Consentimento para marketing no WhatsApp (só vem no GET /customers/:id) */
+  whatsapp_marketing_opt_in?: boolean;
   created_by: string;
   updated_by: string;
   deleted_by?: string;
