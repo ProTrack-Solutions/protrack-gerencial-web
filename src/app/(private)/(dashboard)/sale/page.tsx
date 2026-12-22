@@ -28,6 +28,7 @@ import { PaymentMethod } from "@/enum/methodPayments";
 import { BookletSale, DialogPrintBooklet } from "./components/DialogPrintBooklet";
 import { validateSale } from "./components/validateSale";
 import { parseSaleApiError } from "./components/saleApiError";
+import { MyGoalsCard } from "@/components/MyGoalsCard";
 
 function useDebouncedValue<T>(value: T, delay: number): T {
   const [debouncedValue, setDebouncedValue] = useState(value);
@@ -176,6 +177,9 @@ export default function Sale() {
       />
 
       <CashRegisterStatus />
+
+      {/* Só aparece quando o usuário ou a empresa têm meta no mês */}
+      <MyGoalsCard whenEmpty="hide" />
 
       <Form {...form}>
         <form className="space-y-6" onSubmit={form.handleSubmit(onSubmit)}>
