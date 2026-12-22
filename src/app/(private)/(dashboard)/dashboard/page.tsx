@@ -9,6 +9,7 @@ import { TopProductsChart } from "./components/TopProductsChart";
 import { PaymentMethodsChart } from "./components/PaymentMethodsChart";
 import { StockValueCard } from "./components/StockValueCard";
 import { AccountsPayableCard } from "./components/AccountsPayableCard";
+import { MyGoalsCard } from "@/components/MyGoalsCard";
 
 // Cada card busca o próprio dado e mostra um skeleton enquanto carrega:
 // a página aparece na hora, sem esperar o endpoint mais lento.
@@ -18,6 +19,8 @@ export default function DashBoard() {
       <DashboardHeader />
 
       <KpiCards />
+
+      <MyGoalsCard delay={100} />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <SalesSummaryCard />
