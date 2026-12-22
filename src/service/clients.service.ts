@@ -7,7 +7,9 @@ import {
 import { api } from "./api";
 import { toApiPayload } from "@/utils/normalize";
 
-export const CreateClient = async (params: ClienteFormData): Promise<void> => {
+export const CreateClient = async (
+  params: ClienteFormData,
+): Promise<{ customer_id: string }> => {
   const response = await api.post("/customers", toApiPayload(params));
   return response.data;
 };
