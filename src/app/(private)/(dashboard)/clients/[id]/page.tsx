@@ -25,6 +25,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Kpi, Skeleton } from "@/components/DashCard";
 import { DialogEditClients } from "@/components/DialogAlterClients";
+import { WhatsappOptInToggle } from "@/components/WhatsappOptInToggle";
 import { useCustomerProfile, useCustomersChanged } from "@/hooks/useCustomerProfile";
 import { CustomerInsights, CustomerProfile } from "@/interfaces/customer-profile.interface";
 import { getApiErrorMessage } from "@/utils/apiError";
@@ -462,6 +463,9 @@ export default function CustomerProfilePage({ params }: { params: Promise<{ id: 
                 <li className="text-muted-foreground">Nascimento: {formatYmd(p.birth_date)}</li>
               )}
             </ul>
+            <div className="mt-4 border-t border-border pt-4">
+              <WhatsappOptInToggle customerId={p.id} />
+            </div>
           </Card>
 
           <Card

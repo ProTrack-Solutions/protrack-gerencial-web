@@ -1,14 +1,39 @@
 import {
+  Client,
   ClienteFormData,
   ClientResponse,
   ClientsPaginationParams,
   UpdatedClient,
 } from "@/interfaces/client.interface";
+import { CustomerWhatsappOptInResponse } from "@/interfaces/whatsapp-automations.interface";
 import { api } from "./api";
 import { toApiPayload } from "@/utils/normalize";
 
-export const CreateClient = async (params: ClienteFormData): Promise<void> => {
-  const response = await api.post("/customers", toApiPayload(params));
+export const CreateClient = async (
+  params: ClienteFormData,
+): Promise<{ customer_id: string }> => {
+  const response = await api.post<{ customer_id: string }>(
+    "/customers",
+    toApiPayload(params),
+  );
+  return response.data;
+};
+
+export const GetClientById = async (clientId: string): Promise<Client> => {
+  // A API devolve { customer: {...} }
+  const response = await api.get<{ customer: Client }>(`/customers/${clientId}`);
+  return response.data.customer;
+};
+
+/** Consentimento para mensagens de marketing no WhatsApp (aniversário, promoções) */
+export const SetClientWhatsappOptIn = async (
+  clientId: string,
+  optIn: boolean,
+): Promise<CustomerWhatsappOptInResponse> => {
+  const response = await api.put<CustomerWhatsappOptInResponse>(
+    `/customers/${clientId}/whatsapp-opt-in`,
+    { opt_in: optIn },
+  );
   return response.data;
 };
 

@@ -1,5 +1,5 @@
 import { useFormContext, useWatch } from "react-hook-form";
-import { ChevronDown, Search } from "lucide-react";
+import { ChevronDown, Search, Sparkles } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -22,6 +22,7 @@ import { useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
 import { formatDocument } from "@/utils/documentFormat";
 import { formatDateRequest } from "@/utils/dateFormat";
+import { NewClientDialog } from "./NewClientDialog";
 
 interface ClientSearchSelectProps {
   value?: string;
@@ -34,6 +35,8 @@ interface ClientSearchSelectProps {
   isLoadingMore?: boolean;
   isSearchingClients?: boolean;
   onClientSelected?: (client: Client) => void;
+  /** Abre o cadastro rápido com o texto buscado (nome ou CPF) */
+  onCreateNew?: (search: string) => void;
 }
 
 function ClientSearchSelect({
@@ -47,6 +50,7 @@ function ClientSearchSelect({
   isLoadingMore,
   isSearchingClients = false,
   onClientSelected,
+  onCreateNew,
 }: ClientSearchSelectProps) {
   const [open, setOpen] = useState(false);
 
@@ -132,6 +136,25 @@ function ClientSearchSelect({
             </div>
           )}
         </div>
+        {onCreateNew && (
+          <div className="border-t p-1">
+            <button
+              type="button"
+              onClick={() => {
+                onCreateNew(clientSearch.trim());
+                setOpen(false);
+              }}
+              className="flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-left text-sm font-medium text-blue-700 dark:text-blue-300 hover:bg-primary/10"
+            >
+              <Sparkles className="h-4 w-4 shrink-0" />
+              <span className="truncate">
+                {clientSearch.trim()
+                  ? `Cadastrar "${clientSearch.trim()}" como cliente novo`
+                  : "Cadastrar cliente novo"}
+              </span>
+            </button>
+          </div>
+        )}
       </PopoverContent>
     </Popover>
   );
@@ -158,9 +181,11 @@ export function SaleInfoCard({
   onClientSelected,
   isSearchingClients = false,
 }: Props) {
-  const { control } = useFormContext<CreateSaleParams>();
+  const { control, setValue, clearErrors } = useFormContext<CreateSaleParams>();
   const [manuallySelectedClient, setManuallySelectedClient] =
     useState<Client | null>(null);
+  // null: modal fechado; string: texto buscado que pré-preenche o cadastro
+  const [newClientSearch, setNewClientSearch] = useState<string | null>(null);
   const customerId = useWatch({ control, name: "customer_id" });
 
   // Derived, not stored: if there's no customerId, there's no selected client.
@@ -179,6 +204,14 @@ export function SaleInfoCard({
   const handleClientSelected = (client: Client) => {
     setManuallySelectedClient(client);
     onClientSelected?.(client);
+  };
+
+  // Cliente recém-cadastrado já entra selecionado; o resto da venda fica como está
+  const handleClientCreated = (client: Client) => {
+    handleClientSelected(client);
+    setValue("customer_id", client.id, { shouldDirty: true });
+    clearErrors("customer_id");
+    onClientSearchChange?.("");
   };
 
   return (
@@ -205,6 +238,7 @@ export function SaleInfoCard({
                   isLoadingMore={isLoadingMore}
                   isSearchingClients={isSearchingClients}
                   onClientSelected={handleClientSelected}
+                  onCreateNew={setNewClientSearch}
                 />
               </FormControl>
               <FormMessage />
@@ -218,6 +252,15 @@ export function SaleInfoCard({
           disabled
         />
       </CardContent>
+
+      {newClientSearch !== null && (
+        <NewClientDialog
+          open
+          initialSearch={newClientSearch}
+          onOpenChange={(open) => !open && setNewClientSearch(null)}
+          onCreated={handleClientCreated}
+        />
+      )}
     </Card>
   );
 }

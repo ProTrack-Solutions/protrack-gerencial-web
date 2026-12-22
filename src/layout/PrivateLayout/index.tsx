@@ -15,6 +15,7 @@ import {
   TrendingUp,
   Wallet,
   FileChartColumn,
+  Target,
   Truck,
 } from "lucide-react";
 import { useSidebar } from "@/context/SidebarContext";
@@ -46,6 +47,7 @@ interface SidebarItemConfig {
   text: string;
   router: string;
   module?: string;
+  role?: string;
 }
 
 interface SidebarSectionConfig {
@@ -159,6 +161,12 @@ export function PrivateLayout({ children }: { children: React.ReactNode }) {
           router: "/reports",
           module: "reports",
         },
+        {
+          icon: <Target size={20} />,
+          text: "Metas",
+          router: "/goals",
+          role: "ADMIN",
+        },
       ],
     },
     {
@@ -188,7 +196,7 @@ export function PrivateLayout({ children }: { children: React.ReactNode }) {
           {!loading &&
             sections.map((section) => {
               const visibleItems = section.items.filter((item) =>
-                canAccess(item.module),
+                canAccess(item.module, item.role),
               );
 
               if (visibleItems.length === 0) return null;
@@ -207,6 +215,7 @@ export function PrivateLayout({ children }: { children: React.ReactNode }) {
                         currentPath.startsWith(`${item.router}/`)
                       }
                       requiredModule={item.module}
+                      requiredRole={item.role}
                     />
                   ))}
                 </Fragment>
