@@ -44,8 +44,14 @@ import { toast } from "sonner";
 import { Client, UpdatedClient } from "@/interfaces/client.interface";
 import { Gender } from "@/enum/gender.enum";
 import { estados } from "@/const/states.const";
-import { UpdateClient } from "@/service/clients.service";
-import { useClients } from "@/hooks/useClients";
+import {
+  SetClientWhatsappOptIn,
+  UpdateClient,
+} from "@/service/clients.service";
+import { useClientDetail, useClients } from "@/hooks/useClients";
+import { Switch } from "@/components/ui/switch";
+import { WHATSAPP_OPT_IN_LABEL } from "@/components/WhatsappOptInToggle";
+import { getApiErrorMessage } from "@/utils/apiError";
 import { maskField, maskFields } from "@/utils/normalize";
 
 interface DialogEditClientsProps {
@@ -111,10 +117,30 @@ export function DialogEditClients({
 
   const { refetch } = useClients();
 
+  // Consentimento de WhatsApp: não vai no PUT do cliente, tem rota própria.
+  // null = o usuário não mexeu, mostra o valor salvo.
+  const { data: detail, isLoading: detailLoading, refetch: refetchDetail } =
+    useClientDetail(clients?.id);
+  const savedOptIn = !!detail?.whatsapp_marketing_opt_in;
+  const [optIn, setOptIn] = useState<boolean | null>(null);
+  const currentOptIn = optIn ?? savedOptIn;
+
   const handleUpdateClient = async () => {
     try {
-      console.log("formData", formData);
       await UpdateClient(clients.id, formData);
+      if (optIn !== null && optIn !== savedOptIn) {
+        try {
+          await SetClientWhatsappOptIn(clients.id, optIn);
+          refetchDetail();
+        } catch (error) {
+          toast.error(
+            getApiErrorMessage(
+              error,
+              "Cliente salvo, mas não foi possível salvar o consentimento de WhatsApp.",
+            ),
+          );
+        }
+      }
       toast.success("Cliente atualizado com sucesso");
       onSaved?.();
     } catch (error) {
@@ -299,6 +325,21 @@ export function DialogEditClients({
                   value={formData.email}
                   onChange={(e) => handleChange("email", e.target.value)}
                   placeholder="nome@email.com"
+                />
+              </div>
+              <div className="sm:col-span-2 flex items-start justify-between gap-3 rounded-lg border p-3">
+                <Label
+                  htmlFor="edit-wa-opt-in"
+                  className="text-sm font-normal leading-snug"
+                >
+                  {WHATSAPP_OPT_IN_LABEL}
+                </Label>
+                <Switch
+                  id="edit-wa-opt-in"
+                  className="cursor-pointer"
+                  checked={currentOptIn}
+                  disabled={detailLoading || !detail}
+                  onCheckedChange={setOptIn}
                 />
               </div>
             </div>
