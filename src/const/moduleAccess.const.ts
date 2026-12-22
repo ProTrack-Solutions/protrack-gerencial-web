@@ -28,6 +28,7 @@ export const DASHBOARD_ROUTE_ACCESS: RouteAccessRule[] = [
   { path: "/accounts-receivable", module: "financial" },
   { path: "/cash-flow", module: "financial" },
   { path: "/reports", module: "reports" },
+  { path: "/goals", role: "ADMIN" }, // metas: só o ADMIN define e acompanha
   { path: "/purchases", module: "purchases" },
   { path: "/product-registration", module: "inventory" },
   { path: "/client-registration", module: "customers" },
