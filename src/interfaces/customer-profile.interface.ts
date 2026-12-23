@@ -142,3 +142,29 @@ export interface CustomerProfile {
   recent_sales: CustomerRecentSale[];
   credit_movements: CustomerCreditMovement[];
 }
+
+/** sale: venda paga na hora; down_payment: entrada de venda a prazo; installment: recebimento de crediário */
+export type CustomerPaymentKind = "sale" | "down_payment" | "installment";
+
+export interface CustomerPayment {
+  id: string;
+  kind: CustomerPaymentKind;
+  paid_at: string;
+  amount: number;
+  /** Vazio na entrada, que não registra a forma de pagamento */
+  payment_method: string;
+  /** Nome cadastrado pela empresa, só nos recebimentos de crediário */
+  payment_method_name: string;
+  user_name: string;
+  notes: string;
+}
+
+export interface CustomerPaymentsResponse {
+  data: CustomerPayment[];
+  page: number;
+  per_page: number;
+  total: number;
+  /** Soma do histórico inteiro, não só da página */
+  total_paid: number;
+  last_payment_at: string | null;
+}
