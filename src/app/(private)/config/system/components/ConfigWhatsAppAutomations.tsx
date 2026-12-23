@@ -3,7 +3,6 @@ import { isAxiosError } from "axios";
 import { toast } from "sonner";
 import {
   AlertTriangle,
-  BellRing,
   Cake,
   Clock,
   Info,
@@ -20,7 +19,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
@@ -68,19 +66,11 @@ const MONTHS = [
   "Dezembro",
 ];
 
-const TRIGGER_ICONS: Record<WhatsappTrigger, typeof Cake> = {
-  birthday: Cake,
-  sale_overdue: Receipt,
-  due_reminder: BellRing,
-};
-
 const TRIGGER_DESCRIPTIONS: Record<WhatsappTrigger, string> = {
   birthday:
     "Envia uma mensagem no dia do aniversário do cliente, no horário escolhido.",
-  sale_overdue:
-    "Cobra automaticamente o cliente quando uma parcela vence. Por enquanto, configure na aba WhatsApp.",
-  due_reminder:
-    "Avisa o cliente dias antes do vencimento da parcela. Por enquanto, configure na aba WhatsApp.",
+  sale_overdue: "Cobrança automática de parcela vencida.",
+  due_reminder: "Lembrete de vencimento da parcela.",
 };
 
 /** 422 da conta própria (WABA da empresa sem templates cadastrados) */
@@ -147,9 +137,9 @@ function EmptyTemplates({ ownAccount }: { ownAccount: boolean }) {
       ) : (
         <p className="text-muted-foreground">
           Ainda não há templates aprovados para este disparo. A ProTrack ainda
-          não publicou um modelo de aniversário; assim que ele for aprovado
-          pela Meta, ele aparece aqui. Se sua empresa usa conta própria do
-          WhatsApp, cadastre o template na sua conta.
+          não publicou um modelo de aniversário; assim que ele for aprovado pela
+          Meta, ele aparece aqui. Se sua empresa usa conta própria do WhatsApp,
+          cadastre o template na sua conta.
         </p>
       )}
     </div>
@@ -197,7 +187,10 @@ function BirthdayMonthPreview() {
           <Users className="h-4 w-4 text-muted-foreground" />
           Prévia do mês
         </Label>
-        <Select value={String(month)} onValueChange={(v) => setMonth(Number(v))}>
+        <Select
+          value={String(month)}
+          onValueChange={(v) => setMonth(Number(v))}
+        >
           <SelectTrigger className="w-40 h-8" aria-label="Mês da prévia">
             <SelectValue />
           </SelectTrigger>
@@ -484,34 +477,6 @@ function BirthdayAutomationCard({ option }: { option: WhatsappTriggerOption }) {
   );
 }
 
-function ComingSoonCard({ option }: { option: WhatsappTriggerOption }) {
-  const Icon = TRIGGER_ICONS[option.trigger] ?? BellRing;
-  return (
-    <Card className="opacity-60" aria-disabled>
-      <CardHeader>
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex items-start gap-3">
-            <div className="p-2 rounded-lg bg-muted">
-              <Icon className="h-5 w-5 text-muted-foreground" />
-            </div>
-            <div>
-              <CardTitle>{option.label}</CardTitle>
-              <CardDescription>
-                {TRIGGER_DESCRIPTIONS[option.trigger] ??
-                  "Disparo automático em desenvolvimento."}
-              </CardDescription>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <Badge variant="secondary">Em breve</Badge>
-            <Switch checked={false} disabled aria-label="Em breve" />
-          </div>
-        </div>
-      </CardHeader>
-    </Card>
-  );
-}
-
 export const ConfigWhatsAppAutomations = () => {
   const { data, isLoading, isError, error, refetch } = useWhatsappTriggers();
 
@@ -555,13 +520,19 @@ export const ConfigWhatsAppAutomations = () => {
 
   return (
     <div className="space-y-4">
-      {options.map((option) =>
-        option.supported && option.trigger === "birthday" ? (
+      {options
+        .filter((option) => option.supported && option.trigger === "birthday")
+        .map((option) => (
           <BirthdayAutomationCard key={option.trigger} option={option} />
-        ) : (
-          <ComingSoonCard key={option.trigger} option={option} />
-        ),
-      )}
+        ))}
+
+      <div className="flex gap-2 rounded-lg border p-3 text-sm text-muted-foreground">
+        <Receipt className="h-4 w-4 shrink-0 mt-0.5" />
+        <p>
+          A cobrança automática de parcelas vencidas e o lembrete de vencimento
+          continuam na aba <strong>WhatsApp</strong>.
+        </p>
+      </div>
     </div>
   );
 };
