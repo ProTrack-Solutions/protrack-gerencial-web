@@ -2,6 +2,7 @@ import {
   BrowseCustomersParams,
   BrowseCustomersResponse,
   CustomerOverview,
+  CustomerPaymentsResponse,
   CustomerProfile,
 } from "@/interfaces/customer-profile.interface";
 import { api } from "./api";
@@ -22,6 +23,17 @@ export const BrowseCustomers = async (
 
 export const GetCustomerProfile = async (id: string): Promise<CustomerProfile> => {
   const response = await api.get<CustomerProfile>(`/customers/${id}/profile`);
+  return response.data;
+};
+
+export const GetCustomerPayments = async (
+  id: string,
+  params: { page: number; per_page: number },
+): Promise<CustomerPaymentsResponse> => {
+  const response = await api.get<CustomerPaymentsResponse>(
+    `/customers/${id}/payments`,
+    { params },
+  );
   return response.data;
 };
 

@@ -23,6 +23,7 @@ import {
   UserX,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Kpi, Skeleton } from "@/components/DashCard";
 import { DialogEditClients } from "@/components/DialogAlterClients";
 import { WhatsappOptInToggle } from "@/components/WhatsappOptInToggle";
@@ -34,6 +35,7 @@ import { getPaymentMethodLabel } from "@/utils/paymentMethodFormat";
 import { formatPhoneNational } from "@/utils/phoneFormat";
 import { ActiveToggleDialog, ActiveToggleTarget } from "../components/ActiveToggleDialog";
 import { CustomerAvatar } from "../components/CustomerAvatar";
+import { CustomerPayments } from "../components/CustomerPayments";
 import {
   PERIODS,
   RHYTHM,
@@ -401,137 +403,150 @@ export default function CustomerProfilePage({ params }: { params: Promise<{ id: 
         />
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="min-w-0 space-y-6">
-          <BuyingProfile p={p} now={now} />
+      <Tabs defaultValue="overview" className="gap-6">
+        <TabsList>
+          <TabsTrigger value="overview" className="cursor-pointer px-3">Visão geral</TabsTrigger>
+          <TabsTrigger value="payments" className="cursor-pointer px-3">Pagamentos</TabsTrigger>
+        </TabsList>
 
-          <Card title="Últimas compras" icon={<ShoppingBag className="h-4 w-4" />}>
-            {p.recent_sales.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Nenhuma compra ainda.</p>
-            ) : (
-              <ul className="-my-3 divide-y divide-border">
-                {p.recent_sales.map((s) => (
-                  <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-medium text-foreground">{s.products || "—"}</span>
-                      <span className="block text-xs text-muted-foreground">
-                        {formatDateTime(s.created_at)} · {getPaymentMethodLabel(s.payment_method)} · {s.items_count}{" "}
-                        {s.items_count === 1 ? "item" : "itens"}
-                      </span>
-                    </span>
-                    <span className="text-right">
-                      <span className="block font-semibold tabular-nums">{money(s.total_amount)}</span>
-                      {s.returned_total > 0 && (
-                        <span className="block text-xs text-amber-800 dark:text-amber-300">{money(s.returned_total)} devolvido</span>
-                      )}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Card>
-        </div>
+        <TabsContent value="overview">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+            <div className="min-w-0 space-y-6">
+              <BuyingProfile p={p} now={now} />
 
-        <aside className="space-y-6">
-          <Card title="Contato" icon={<Phone className="h-4 w-4" />}>
-            <ul className="space-y-2.5 text-sm">
-              {p.whatsapp && (
-                <li className="flex items-center gap-2">
-                  <MessageCircle className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
-                  {formatPhoneNational(p.whatsapp)}
-                </li>
-              )}
-              {p.mobile_phone && p.mobile_phone !== p.whatsapp && (
-                <li className="flex items-center gap-2">
-                  <Phone className="h-4 w-4 text-muted-foreground" />
-                  {formatPhoneNational(p.mobile_phone)}
-                </li>
-              )}
-              {p.email && (
-                <li className="flex items-center gap-2 break-all">
-                  <Mail className="h-4 w-4 shrink-0 text-muted-foreground" />
-                  {p.email}
-                </li>
-              )}
-              {address.length > 0 && (
-                <li className="flex items-start gap-2">
-                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
-                  <span>{address.join(" · ")}</span>
-                </li>
-              )}
-              {p.birth_date && (
-                <li className="text-muted-foreground">Nascimento: {formatYmd(p.birth_date)}</li>
-              )}
-            </ul>
-            <div className="mt-4 border-t border-border pt-4">
-              <WhatsappOptInToggle customerId={p.id} />
+              <Card title="Últimas compras" icon={<ShoppingBag className="h-4 w-4" />}>
+                {p.recent_sales.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">Nenhuma compra ainda.</p>
+                ) : (
+                  <ul className="-my-3 divide-y divide-border">
+                    {p.recent_sales.map((s) => (
+                      <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm font-medium text-foreground">{s.products || "—"}</span>
+                          <span className="block text-xs text-muted-foreground">
+                            {formatDateTime(s.created_at)} · {getPaymentMethodLabel(s.payment_method)} · {s.items_count}{" "}
+                            {s.items_count === 1 ? "item" : "itens"}
+                          </span>
+                        </span>
+                        <span className="text-right">
+                          <span className="block font-semibold tabular-nums">{money(s.total_amount)}</span>
+                          {s.returned_total > 0 && (
+                            <span className="block text-xs text-amber-800 dark:text-amber-300">{money(s.returned_total)} devolvido</span>
+                          )}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </Card>
             </div>
-          </Card>
 
-          <Card
-            title="Parcelas em aberto"
-            icon={<HandCoins className="h-4 w-4" />}
-            action={
-              p.open_installments.length > 0 && (
-                <Link href="/accounts-receivable" className="text-xs font-medium text-blue-700 hover:underline dark:text-blue-300">
-                  Receber
-                </Link>
-              )
-            }
-          >
-            {p.open_installments.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Nenhuma parcela em aberto.</p>
-            ) : (
-              <ul className="-my-2 divide-y divide-border">
-                {p.open_installments.map((i) => (
-                  <li key={i.id} className="flex items-center justify-between gap-3 py-2 text-sm">
-                    <span>
-                      <span className="block font-medium">
-                        Parcela {i.installment_number}/{i.total_installments}
-                      </span>
-                      <span className={`block text-xs ${i.overdue ? "font-medium text-red-700 dark:text-red-400" : "text-muted-foreground"}`}>
-                        {i.overdue ? "Venceu" : "Vence"} em {formatYmd(i.due_date)}
-                      </span>
-                    </span>
-                    <span className="font-semibold tabular-nums">{money(i.balance)}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Card>
+            <aside className="space-y-6">
+              <Card title="Contato" icon={<Phone className="h-4 w-4" />}>
+                <ul className="space-y-2.5 text-sm">
+                  {p.whatsapp && (
+                    <li className="flex items-center gap-2">
+                      <MessageCircle className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
+                      {formatPhoneNational(p.whatsapp)}
+                    </li>
+                  )}
+                  {p.mobile_phone && p.mobile_phone !== p.whatsapp && (
+                    <li className="flex items-center gap-2">
+                      <Phone className="h-4 w-4 text-muted-foreground" />
+                      {formatPhoneNational(p.mobile_phone)}
+                    </li>
+                  )}
+                  {p.email && (
+                    <li className="flex items-center gap-2 break-all">
+                      <Mail className="h-4 w-4 shrink-0 text-muted-foreground" />
+                      {p.email}
+                    </li>
+                  )}
+                  {address.length > 0 && (
+                    <li className="flex items-start gap-2">
+                      <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
+                      <span>{address.join(" · ")}</span>
+                    </li>
+                  )}
+                  {p.birth_date && (
+                    <li className="text-muted-foreground">Nascimento: {formatYmd(p.birth_date)}</li>
+                  )}
+                </ul>
+                <div className="mt-4 border-t border-border pt-4">
+                  <WhatsappOptInToggle customerId={p.id} />
+                </div>
+              </Card>
 
-          <Card title="Vale-troca" icon={<Ticket className="h-4 w-4" />}>
-            {p.credit_movements.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Nenhuma movimentação de vale-troca.</p>
-            ) : (
-              <ul className="-my-2 divide-y divide-border">
-                {p.credit_movements.map((m) => (
-                  <li key={m.id} className="flex items-center justify-between gap-3 py-2 text-sm">
-                    <span>
-                      <span className="block font-medium">
-                        {CREDIT_TYPES[m.type] ?? m.type}
-                        {m.return_number && (
-                          <Link href={`/returns/${m.sale_return_id}`} className="ml-1 text-blue-700 hover:underline dark:text-blue-300">
-                            nº {m.return_number}
-                          </Link>
-                        )}
-                      </span>
-                      <span className="block text-xs text-muted-foreground">{formatDateTime(m.created_at)}</span>
-                    </span>
-                    <span
-                      className={`font-semibold tabular-nums ${
-                        m.amount > 0 ? "text-emerald-700 dark:text-emerald-400" : "text-foreground"
-                      }`}
-                    >
-                      {m.amount > 0 ? "+" : "−"} {money(Math.abs(m.amount))}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Card>
-        </aside>
-      </div>
+              <Card
+                title="Parcelas em aberto"
+                icon={<HandCoins className="h-4 w-4" />}
+                action={
+                  p.open_installments.length > 0 && (
+                    <Link href="/accounts-receivable" className="text-xs font-medium text-blue-700 hover:underline dark:text-blue-300">
+                      Receber
+                    </Link>
+                  )
+                }
+              >
+                {p.open_installments.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">Nenhuma parcela em aberto.</p>
+                ) : (
+                  <ul className="-my-2 divide-y divide-border">
+                    {p.open_installments.map((i) => (
+                      <li key={i.id} className="flex items-center justify-between gap-3 py-2 text-sm">
+                        <span>
+                          <span className="block font-medium">
+                            Parcela {i.installment_number}/{i.total_installments}
+                          </span>
+                          <span className={`block text-xs ${i.overdue ? "font-medium text-red-700 dark:text-red-400" : "text-muted-foreground"}`}>
+                            {i.overdue ? "Venceu" : "Vence"} em {formatYmd(i.due_date)}
+                          </span>
+                        </span>
+                        <span className="font-semibold tabular-nums">{money(i.balance)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </Card>
+
+              <Card title="Vale-troca" icon={<Ticket className="h-4 w-4" />}>
+                {p.credit_movements.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">Nenhuma movimentação de vale-troca.</p>
+                ) : (
+                  <ul className="-my-2 divide-y divide-border">
+                    {p.credit_movements.map((m) => (
+                      <li key={m.id} className="flex items-center justify-between gap-3 py-2 text-sm">
+                        <span>
+                          <span className="block font-medium">
+                            {CREDIT_TYPES[m.type] ?? m.type}
+                            {m.return_number && (
+                              <Link href={`/returns/${m.sale_return_id}`} className="ml-1 text-blue-700 hover:underline dark:text-blue-300">
+                                nº {m.return_number}
+                              </Link>
+                            )}
+                          </span>
+                          <span className="block text-xs text-muted-foreground">{formatDateTime(m.created_at)}</span>
+                        </span>
+                        <span
+                          className={`font-semibold tabular-nums ${
+                            m.amount > 0 ? "text-emerald-700 dark:text-emerald-400" : "text-foreground"
+                          }`}
+                        >
+                          {m.amount > 0 ? "+" : "−"} {money(Math.abs(m.amount))}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </Card>
+            </aside>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="payments">
+          <CustomerPayments customerId={p.id} />
+        </TabsContent>
+      </Tabs>
 
       <ActiveToggleDialog target={toggle} onClose={() => setToggle(null)} />
 
