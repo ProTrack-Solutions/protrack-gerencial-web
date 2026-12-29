@@ -11,7 +11,7 @@ const QUANTITY_FEATURE_KEYS = [
   "max_users",
   "max_products",
   "max_sales_month",
-  "whatsapp_integration",
+  "max_whatsapp_integration",
   "nfe_emition",
 ];
 
